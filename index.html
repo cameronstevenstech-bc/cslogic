@@ -91,6 +91,19 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px
 }
 @media(min-width:900px){.g.main{grid-template-columns:minmax(0,clamp(560px,calc((100vh - 220px)*1.7256),880px)) minmax(270px,340px);grid-template-areas:"b s" "b i";grid-template-rows:auto 1fr;justify-content:center}#step{grid-area:s}#work{grid-area:b;align-content:start}#side{grid-area:i}}
 @media(min-width:760px) and (pointer:coarse){#bench header button,#tray button,#bar button,#bar select,#bench .card button,#bench .card select,#psu input{min-height:44px}}
+/* slide-out colour chart and decoder */
+#cdt{position:fixed;right:0;top:42%;z-index:30;writing-mode:vertical-rl;min-height:0;width:30px;padding:10px 0;border-radius:8px 0 0 8px;border:1px solid #12232e;border-right:0;background:var(--acc);color:#12232e;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 10px #0006}
+#cdt i{width:18px;height:10px;background:linear-gradient(#7a4a21 0 25%,#d0211c 0 50%,#f4d316 0 75%,#2456c7 0)}
+#cd2{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(340px,100%);overflow-y:auto;padding:12px 16px 24px;background:var(--card);color:var(--ink);border-left:1px solid var(--line);box-shadow:-6px 0 24px #0007;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}
+#cd2.open{transform:none;visibility:visible}
+@media(prefers-reduced-motion:reduce){#cd2{transition:none}}
+#cd2 header{display:flex;align-items:center;justify-content:space-between;gap:8px}#cd2 h2{font-size:20px}#cd2 h3{font-size:17px;margin:14px 0 4px}
+#cdres{font-size:30px;font-weight:700;margin:4px 0}
+#cdbody{display:flex;justify-content:center;gap:12px;margin:10px auto;padding:0 20px;height:44px;width:200px;background:#dcc08e;border-radius:12px}#cdbody i{width:14px}#cdbody i:last-child{margin-left:14px}
+.cdr{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px}.cdr span{width:86px}.cdr i,#cd2 td i{display:inline-block;width:18px;height:18px;border:1px solid #0006;border-radius:3px;vertical-align:-4px;flex:none}.cdr select{flex:1;min-height:44px}
+#cd2 table{border-collapse:collapse;width:100%;font-size:14px}#cd2 td,#cd2 th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left}#cd2 td i{margin-right:6px}
+#cdn{display:flex;gap:8px;margin-top:10px}#cdn button[aria-pressed=true]{background:var(--acc);color:#12232e;border-color:var(--acc)}
+@media(max-width:599px){#cdt{width:24px;font-size:13px}body.cdon .w{padding-right:28px}}
 </style>
 <section id="bench"><div class="w">
 <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"  aria-hidden="true"><rect x="3" y="3" width="214" height="214" rx="47" fill="#12232E"/><clipPath id="a"><rect x="6" y="6" width="208" height="208" rx="44"/></clipPath><g clip-path="url(#a)"><g transform="translate(6 6)"><path d="M -2.0 198.0 L 0.7 196.1 L 3.4 193.7 L 6.1 192.0 L 8.7 189.4 L 11.4 186.8 L 14.1 185.0 L 16.8 182.3 L 19.5 180.2 L 22.2 178.8 L 24.8 178.2 L 27.5 176.9 L 30.2 176.3 L 32.9 175.0 L 35.6 173.5 L 38.3 171.9 L 40.9 170.6 L 43.6 168.2 L 46.3 166.4 L 49.0 165.6 L 51.7 160.2 L 54.4 158.8 L 57.0 156.4 L 59.7 155.0 L 62.4 153.9 L 65.1 151.5 L 67.8 149.8 L 70.5 148.7 L 73.1 147.4 L 75.8 144.1 L 78.5 143.3 L 81.2 140.8 L 83.9 140.0 L 86.6 140.2 L 89.2 144.8 L 91.9 150.8 L 94.6 152.8 L 97.3 156.8 L 100.0 161.3 L 102.7 161.8 L 105.3 169.0 L 108.0 172.1 L 110.7 172.5 L 113.4 170.9 L 116.1 167.3 L 118.8 160.1 L 121.4 158.4 L 124.1 156.9 L 126.8 155.5 L 129.5 155.0 L 132.2 154.3 L 134.9 154.0 L 137.5 152.4 L 140.2 152.1 L 142.9 152.3 L 145.6 152.8 L 148.3 153.0 L 151.0 153.4 L 153.6 153.4 L 156.3 154.4 L 159.0 157.3 L 161.7 163.2 L 164.4 163.6 L 167.1 160.6 L 169.7 159.2 L 172.4 158.4 L 175.1 158.2 L 177.8 158.2 L 180.5 158.2 L 183.2 158.5 L 185.8 159.3 L 188.5 159.8 L 191.2 160.6 L 193.9 161.1 L 196.6 161.1 L 199.3 158.3 L 201.9 156.2 L 204.6 155.2 L 207.3 153.9 L 210.0 151.5 L 210 210 L -2 210 Z" fill="#2A4D5E"/><path d="M -2.0 198.0 L 0.7 196.1 L 3.4 193.7 L 6.1 192.0 L 8.7 189.4 L 11.4 186.8 L 14.1 185.0 L 16.8 182.3 L 19.5 180.2 L 22.2 178.8 L 24.8 178.2 L 27.5 176.9 L 30.2 176.3 L 32.9 175.0 L 35.6 173.5 L 38.3 171.9 L 40.9 170.6 L 43.6 168.2 L 46.3 166.4 L 49.0 165.6 L 51.7 160.2 L 54.4 158.8 L 57.0 156.4 L 59.7 155.0 L 62.4 153.9 L 65.1 151.5 L 67.8 149.8 L 70.5 148.7 L 73.1 147.4 L 75.8 144.1 L 78.5 143.3 L 81.2 140.8 L 83.9 140.0 L 86.6 140.2 L 89.2 144.8 L 91.9 150.8 L 94.6 152.8 L 97.3 156.8 L 100.0 161.3 L 102.7 161.8 L 105.3 169.0 L 108.0 172.1 L 110.7 172.5 L 113.4 170.9 L 116.1 167.3 L 118.8 160.1 L 121.4 158.4 L 124.1 156.9 L 126.8 155.5 L 129.5 155.0 L 132.2 154.3 L 134.9 154.0 L 137.5 152.4 L 140.2 152.1 L 142.9 152.3 L 145.6 152.8 L 148.3 153.0 L 151.0 153.4 L 153.6 153.4 L 156.3 154.4 L 159.0 157.3 L 161.7 163.2 L 164.4 163.6 L 167.1 160.6 L 169.7 159.2 L 172.4 158.4 L 175.1 158.2 L 177.8 158.2 L 180.5 158.2 L 183.2 158.5 L 185.8 159.3 L 188.5 159.8 L 191.2 160.6 L 193.9 161.1 L 196.6 161.1 L 199.3 158.3 L 201.9 156.2 L 204.6 155.2 L 207.3 153.9 L 210.0 151.5" fill="none" stroke="#B9D3DC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g></g><rect x="3" y="3" width="214" height="214" rx="47" fill="none" stroke="#E07A2E" stroke-width="6"/><path d="M33 55L55 79L33 103" fill="none" stroke="#E07A2E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 48H100A31 31 0 0 1 100 110H74Z" fill="#F5F6F4" stroke="#F5F6F4" stroke-width="4" stroke-linejoin="round"/><circle cx="146" cy="79" r="11.5" fill="#E07A2E"/><rect x="164" y="101" width="28" height="9" rx="2" fill="#E07A2E"/></svg><div><h1><b>cs</b><span>Logic</span></h1><small>by csTechnologies</small></div></div><button id="sv" title="Save or restore your progress">Save</button><nav class="scroll" id="tabs" aria-label="Lessons"></nav></header>
@@ -161,6 +174,16 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px
 </div></section>
 <div id="upd" role="status" hidden><span>A new version of csLogic is ready.</span><button class="pri" id="upb">Reload</button></div>
 <footer id="ft"><div class="w"><p>Happy to help, any time.</p><p>© 2026 <b>cs</b>Technologies, MIT licence</p><a href="https://www.cstevens.ca">cstevens.ca</a><a href="https://github.com/cameronstevenstech-bc/cslogic">Source on GitHub</a></div></footer>
+<button id="cdt" aria-controls="cd2" aria-expanded="false" hidden><i aria-hidden="true"></i>Colour chart</button>
+<aside id="cd2" aria-label="Resistor colour chart and decoder">
+<header><h2>Resistor colours</h2><button id="cdx">Close</button></header>
+<div id="cdbody" role="img"></div>
+<div id="cdres" aria-live="polite"></div>
+<p class="mut">Start at the end away from the gold or silver ring.</p>
+<div id="cdsel"></div>
+<div id="cdn"><button data-n="4">4 rings</button><button data-n="5">5 rings</button></div>
+<h3>The whole code</h3><table id="cdtab"></table>
+</aside>
 <script>
 if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?this.length+i:i]}});
 if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -581,7 +604,7 @@ $('cp').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(md
 /* ---------- resistor colours ---------- */
 const CN=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','White','Gold','Silver'],CX=['#161616','#7a4a21','#d0211c','#f07c12','#f4d316','#2c9a3f','#2456c7','#7d3fa8','#8b8f92','#ffffff','#c79a2b','#bcc2c6'];
 const TOL={1:1,2:2,5:.5,6:.25,7:.1,10:5,11:10},mul=c=>c<10?10**c:c==10?.1:.01;
-const rc={seen:false,ok:0,ch:0,tab:'intro',n:4,b:[2,2,1,10],sel:0,i:0,e:0,pause:false,q:null,h:0,of:false,w:0,tr:0,msg:'',won:false,ans:''};
+const rc={chart:false,seen:false,ok:0,ch:0,tab:'intro',n:4,b:[2,2,1,10],sel:0,i:0,e:0,pause:false,q:null,h:0,of:false,w:0,tr:0,msg:'',won:false,ans:''};
 const oval=b=>{const m=b.length-2;return b.slice(0,m).reduce((a,x)=>a*10+x,0)*mul(b[m])};
 const fO=v=>{const k=v>=1e9?[1e9,' GΩ']:v>=1e6?[1e6,' MΩ']:v>=1e3?[1e3,' kΩ']:[1,' Ω'];return +(v/k[0]).toPrecision(4)+k[1]};
 // value to rings; null when it is out of range
@@ -596,10 +619,10 @@ const RL=[{b:[2,2,1,10],t:'A resistor is too small to print a number on, so ring
  {b:[2,2,1,10],h:1,t:'The next ring is another digit. Red again, so we have 2 and 2: twenty-two.'},
  {b:[2,2,1,10],h:2,t:'The third ring says how many zeros to add. Brown is 1, so 22 becomes 220. This is a 220 Ω resistor.'},
  {b:[2,2,1,10],h:3,t:'Gold means the real value is within 5%, so a good one measures between 209 and 231 Ω.'},
- {b:[2,2,1,10],c:1,t:'Here is the whole code. Black is 0 and brown is 1. Red to violet run in rainbow order for 2 to 7, then grey is 8 and white is 9.'},
+ {b:[2,2,1,10],c:1,t:'Here is the whole code. Black is 0 and brown is 1. Red to violet run in rainbow order for 2 to 7, then grey is 8 and white is 9. From now on it is in the Colour chart tab, at the right edge of the screen.'},
  {b:[4,7,2,10],t:'Another one: yellow 4, violet 7, red adds two zeros. That is 4700 Ω, usually written 4.7 kΩ or 4k7.'},
  {b:[4,7,0,1,1],n:5,t:'Some have five rings: three digits, then the zeros, then tolerance. This is 4, 7, 0 and one more zero, so 4.7 kΩ again, but within 1%.'},
- {b:[null,null,null,10],end:1,t:'Your turn. You will read some resistors and set the rings on others. The colour chart stays hidden until you ask for it.'}];
+ {b:[null,null,null,10],end:1,t:'Your turn. You will read some resistors and set the rings on others. The Colour chart tab at the side is there whenever you need it.'}];
 const E12=[10,12,15,18,22,27,33,39,47,56,68,82],rnd=n=>Math.floor(Math.random()*n);
 function newQ(){const five=rc.ok>=4&&rnd(3)==0,n=five?5:4,old=rc.q?.v;let v;do{v=E12[rnd(12)]*10**rnd(five?4:5)}while(v==old);const b=toB(v,n,five?1:10),mk=rc.q?.k=='read'?'make':'read';
  Object.assign(rc,{q:{k:mk,v,b,n},n,b:mk=='read'?b:b.map((x,i)=>i==n-1?x:null),sel:0,h:0,of:false,w:0,tr:0,msg:'',won:false,ans:''})}
@@ -611,7 +634,8 @@ function rcTick(dt){if(rc.tab=='intro'){inTick(dt);return}if(rc.tab=='learn'&&!r
  if(rc.tab=='try'&&!rc.won&&!rc.of){rc.w+=dt;if(rc.w>25){rc.of=true;rcDraw(true)}}}
 const canSet=()=>rc.tab=='dec'||(rc.tab=='try'&&rc.q.k=='make'&&!rc.won);
 const opts=(i,n)=>i==n-1?Object.keys(TOL).map(Number):i==n-2?[0,1,2,3,4,5,6,7,8,9,10,11]:[0,1,2,3,4,5,6,7,8,9].filter(c=>i||c);
-function rcDraw(soft){if(rc.tab=='intro'){inDraw();return}$('rsv').setAttribute('viewBox','0 0 600 170');$('rout').innerHTML=$('rctl').innerHTML='';const L=rc.tab=='learn'?RL[rc.i]:null,b=L?L.b:rc.b,n=b.length,hl=L?L.h:canSet()?rc.sel:null,X=n==4?[170,222,274,390]:[158,203,248,293,396],told=rc.tab!='try'||rc.won||rc.h>=2;
+function rcDraw(soft){if(!rc.chart&&(rc.tab=='dec'||rc.tab=='try'||rc.tab=='learn'&&rc.i>=6)){rc.chart=true;save();cdShow()}
+ if(rc.tab=='intro'){inDraw();return}$('rsv').setAttribute('viewBox','0 0 600 170');$('rout').innerHTML=$('rctl').innerHTML='';const L=rc.tab=='learn'?RL[rc.i]:null,b=L?L.b:rc.b,n=b.length,hl=L?L.h:canSet()?rc.sel:null,X=n==4?[170,222,274,390]:[158,203,248,293,396],told=rc.tab!='try'||rc.won||rc.h>=2;
  $('rsv').innerHTML=`<path d="M10 85H590" stroke="#9aa3a8" stroke-width="9" stroke-linecap="round"/><ellipse cx="300" cy="150" rx="190" ry="8" fill="#12232e" opacity=".12"/><path d="M128 50Q128 32 150 32Q178 32 190 42H410Q422 32 450 32Q472 32 472 50V120Q472 138 450 138Q422 138 410 128H190Q178 138 150 138Q128 138 128 120Z" fill="#dcc08e" stroke="#a88a55" stroke-width="2"/><clipPath id="rb"><path d="M128 50Q128 32 150 32Q178 32 190 42H410Q422 32 450 32Q472 32 472 50V120Q472 138 450 138Q422 138 410 128H190Q178 138 150 138Q128 138 128 120Z"/></clipPath><g clip-path="url(#rb)">${b.map((c,i)=>`<g class="bn" data-b="${i}"><rect x="${X[i]}" y="20" width="28" height="130" fill="${c==null?'#ece0c6':CX[c]}" ${c==null?'stroke="#8a7446" stroke-width="2" stroke-dasharray="6 5"':'stroke="#0004"'}/></g>`).join('')}<path d="M130 52Q300 40 470 52" stroke="#fff" stroke-width="7" opacity=".3" fill="none"/></g>${hl!=null?`<path d="M${X[hl]+14} 28l-11 -17h22z" fill="#e07a2e"/>`:''}`;
  $('rsv').setAttribute('aria-label','Resistor with rings: '+b.map(c=>c==null?'not set':CN[c]).join(', '));
  const tag=canSet()?'button':'div';$('rrow').innerHTML=b.map((c,i)=>`<${tag} data-b="${i}" ${tag=='button'?`aria-pressed="${i==rc.sel}"`:''}><i style="background:${c==null?'repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)':CX[c]}"></i><span>${c==null?'Not set':CN[c]}<small>${role(i,n)}${told&&c!=null?': '+mean(c,i,n):''}</small></span></${tag}>`).join('');
@@ -726,7 +750,22 @@ function inAct(a){const L=IN[rc.c];
  if(a=='xboard'){go('free');push('loading the '+L.n+' circuit');B.parts=[];L.b.p.forEach(q=>add(q));B.v=L.b.v;B.on=true;sel=null;fail=null;trip=false;dirty=true;hint('Loaded into Free build. Undo brings back what was there.');$('sc').scrollIntoView({block:'center'})}}
 $('rctl').addEventListener('input',e=>{const c=e.target.dataset.x;if(!c)return;rc.x[c]=c=='v'?+e.target.value:IN[rc.c].l[+e.target.value];rc.s=0;rc.burn=false;$('t'+c).textContent=cval(c);e.target.setAttribute('aria-valuetext',cval(c));if(rc.msg){rc.msg='';inCard()}inPic()});
 $('rcc').addEventListener('change',e=>{if(e.target.id=='rch')inGo(+e.target.value)});
-const state=()=>({app:'csLogic',version:1,mode,rc:{seen:rc.seen,ok:rc.ok,ch:rc.ch},S:Object.fromEntries(Object.entries(S).map(([k,b])=>[k,{v:b.v,on:b.on,step:b.step,dem:!!b.dem,exp:b.exp,fixed:!!b.fixed,seen:b.seen,parts:b.parts.map(({k,a,b:z,v,c,on,n,rev,dead})=>({k,a,b:z,v,c,on,n,rev,dead:!!dead}))}]))});
+/* ---------- slide-out chart and decoder ---------- */
+const cd={b:[2,2,1,10]};
+function cdShow(){$('cdt').hidden=!(rc.chart||rc.seen)||$('cd2').classList.contains('open');document.body.classList.toggle('cdon',!!(rc.chart||rc.seen))}
+function cdDraw(){const b=cd.b,n=b.length,sw=c=>`<i style="background:${CX[c]}" aria-hidden="true"></i>`;
+ $('cdbody').innerHTML=b.map(c=>`<i style="background:${CX[c]}"></i>`).join('');$('cdbody').setAttribute('aria-label','Rings: '+b.map(c=>CN[c]).join(', '));
+ $('cdres').textContent=fO(oval(b))+' ±'+TOL[b[n-1]]+'%';
+ $('cdsel').innerHTML=b.map((c,i)=>`<label class="cdr"><span>${role(i,n)}</span>${sw(c)}<select data-i="${i}">${opts(i,n).map(x=>`<option value="${x}" ${x==c?'selected':''}>${CN[x]}, ${mean(x,i,n)}</option>`).join('')}</select></label>`).join('');
+ document.querySelectorAll('#cdn button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.n==n))}
+$('cdtab').innerHTML='<tr><th>Colour</th><th>Digit</th><th>Multiply by</th><th>Tolerance</th></tr>'+CN.map((x,c)=>`<tr><td><i style="background:${CX[c]}" aria-hidden="true"></i>${x}</td><td>${c<10?c:''}</td><td>${['1','10','100','1 k','10 k','100 k','1 M','10 M','100 M','1 G','0.1','0.01'][c]}</td><td>${TOL[c]?'±'+TOL[c]+'%':''}</td></tr>`).join('');
+const cdOpen=o=>{$('cd2').classList.toggle('open',o);$('cdt').setAttribute('aria-expanded',o);if(o)cdDraw();cdShow();setTimeout(()=>$(o?'cdx':'cdt').focus(),o?260:0)};
+$('cdt').onclick=()=>cdOpen(true);$('cdx').onclick=()=>cdOpen(false);
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('cd2').classList.contains('open')){e.stopImmediatePropagation();cdOpen(false)}},true);
+$('cdsel').onchange=e=>{const i=+e.target.dataset.i;cd.b[i]=+e.target.value;cdDraw();$('cdsel').querySelector(`[data-i="${i}"]`).focus()};
+$('cdn').onclick=e=>{const x=e.target.closest('[data-n]');if(!x||x.dataset.n==cd.b.length)return;const n=+x.dataset.n;cd.b=toB(oval(cd.b),n,n==4?10:1)||(n==4?[2,2,1,10]:[2,2,0,0,1]);cdDraw()};
+setInterval(cdShow,300);
+const state=()=>({app:'csLogic',version:1,mode,rc:{seen:rc.seen,chart:rc.chart,ok:rc.ok,ch:rc.ch},S:Object.fromEntries(Object.entries(S).map(([k,b])=>[k,{v:b.v,on:b.on,step:b.step,dem:!!b.dem,exp:b.exp,fixed:!!b.fixed,seen:b.seen,parts:b.parts.map(({k,a,b:z,v,c,on,n,rev,dead})=>({k,a,b:z,v,c,on,n,rev,dead:!!dead}))}]))});
 // a save may come from anywhere, so rebuild it from known-good values only
 function clean(d){if(!d||typeof d!='object'||!d.S||typeof d.S!='object')return null;
  const num=(x,lo,hi,df)=>typeof x=='number'&&isFinite(x)?Math.min(hi,Math.max(lo,x)):df,own=(o,k)=>typeof k=='string'&&Object.hasOwn(o,k),hole=h=>typeof h=='string'&&/^([TB][+-]|[a-j])([1-9]|[12]\d|30)$/.test(h),out={};
@@ -737,7 +776,7 @@ function clean(d){if(!d||typeof d!='object'||!d.S||typeof d.S!='object')return n
    if(p.k=='ic'){if(!Number.isInteger(p.n)||p.n<1||p.n>24)continue;q=ic(p.n,!!p.rev)}else{if(!hole(p.a)||!hole(p.b)||p.a==p.b)continue;q={k:p.k,a:p.a,b:p.b};if(p.k=='res')q.v=RV.includes(p.v)?p.v:220;if(p.k=='led')q.c=own(LC,p.c)?p.c:'red';if(p.k=='sw')q.on=!!p.on}
    if(holes(q).some(h=>busy.has(h)))continue;holes(q).forEach(h=>busy.add(h));add(q,b.parts).dead=!!p.dead}
   out[m]=b}
- return Object.keys(out).length?{mode:own(LES,d.mode)?d.mode:'l1',S:out,rc:{seen:d.rc?.seen===true,ok:Math.floor(num(d.rc?.ok,0,99999,0)),ch:Math.floor(num(d.rc?.ch,0,IN.length,0))}}:null}
+ return Object.keys(out).length?{mode:own(LES,d.mode)?d.mode:'l1',S:out,rc:{seen:d.rc?.seen===true,chart:d.rc?.chart===true,ok:Math.floor(num(d.rc?.ok,0,99999,0)),ch:Math.floor(num(d.rc?.ch,0,IN.length,0))}}:null}
 let kept=true;
 function save(){let ok=true;try{localStorage.setItem('cslogic1',JSON.stringify(state()))}catch{ok=false}if(ok!=kept){kept=ok;if(!ok)$('kst').textContent='This browser is blocking saved data, so your progress will be lost when you close this page. Download a file to keep it. Nothing is sent to us.'}}
 const say=t=>$('kmsg').textContent=t;
@@ -755,7 +794,7 @@ $('up').onclick=()=>$('fi').click();
 $('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>1e6){say('That file is too large to be a csLogic save.');return}try{offerRestore(await f.text())}catch{say('That file could not be read.')}};
 $('cc').onclick=async()=>{const t=JSON.stringify(state());$('cv').value=t;try{await navigator.clipboard.writeText(t);say('Save code copied.')}catch{$('cv').select();say('Your code is in the box. Select it and copy.')}};
 $('cr').onclick=()=>offerRestore($('cv').value);
-$('er').onclick=()=>ask('This erases every lesson and board saved in this browser. It cannot be undone.','Erase everything',()=>{try{localStorage.removeItem('cslogic1')}catch{}stopDemo();S={};rc.seen=false;rc.ok=0;rc.ch=0;go('l1');say('Progress erased.')});
+$('er').onclick=()=>ask('This erases every lesson and board saved in this browser. It cannot be undone.','Erase everything',()=>{try{localStorage.removeItem('cslogic1')}catch{}stopDemo();S={};rc.seen=false;rc.ok=0;rc.chart=false;rc.ch=0;go('l1');say('Progress erased.')});
 $('sv').onclick=()=>$('keep').scrollIntoView({behavior:'smooth',block:'start'});
 function start(d){let c=clean(d);if(!c){try{c=clean(JSON.parse(localStorage.getItem('cslogic1')))}catch{}}
  if(c){S=c.S;Object.assign(rc,c.rc);go(c.mode)}else go('l1');setInterval(tick,60);tick()}
