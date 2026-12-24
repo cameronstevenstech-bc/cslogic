@@ -37,7 +37,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 </style></head><body>
 <style>
 #bench{background:var(--mat);padding-block:18px 26px}
-#sv{margin-left:auto;order:1}#tabs{flex:0 1 auto}#tray button[aria-pressed=true]{background:#e07a2e}#tray button:focus-visible{outline-offset:-3px}@media(max-width:1000px){#tabs{order:2;flex:1 0 100%}}
+#sv{margin-left:auto;order:1}#tabs{flex:0 1 auto}#tray button[aria-pressed=true]{background:#e07a2e}#tray button:focus-visible{outline-offset:-3px}@media(max-width:899px){#tabs{order:2;flex:1 0 100%}}
 #bench header{color:#fff;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:14px}
 h1{font-size:34px;letter-spacing:-.03em;line-height:1}h1 span{font-weight:400}.brand{display:flex;align-items:center;gap:12px}.brand svg{width:56px;height:56px;flex:none}.brand small{display:block;font-size:14px;color:#aebbc3;margin-top:4px}nav{padding:3px}
 nav button{background:transparent;color:#fff;border-color:#ffffff80}nav button[aria-pressed=true]{background:var(--acc);color:#12232e;border-color:var(--acc)}
@@ -64,6 +64,7 @@ nav button{background:transparent;color:#fff;border-color:#ffffff80}nav button[a
 .puff{animation:pf 1.6s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes pf{from{opacity:.85;transform:none}to{opacity:0;transform:translateY(-70px) scale(3)}}
 #psu{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 16px;align-items:center}
 #psu input{width:100%;accent-color:var(--acc);height:44px}
+#tools{grid-column:1/-1}
 #pw[aria-pressed=true]{background:var(--acc);color:#12232e;border-color:var(--acc)}
 .big{font:700 26px/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
 #side{align-content:start}
@@ -76,7 +77,18 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px
 @media(max-width:600px){#psu{grid-template-columns:auto 1fr}#psu label{grid-row:2;grid-column:1/-1}}
 @media(max-width:600px){.brand svg{width:44px;height:44px}#bench{padding-top:12px}#bench header{gap:8px 16px;margin-bottom:10px}#ctx b{display:none}#bar{padding-left:10px}#bar button,#bar select{padding:6px 8px}#ctx select{min-width:64px;max-width:92px}#rct{gap:5px}#rct button{padding:8px 7px}}
 @media(min-width:760px){#tray button{flex-direction:row;gap:7px;font-size:15px;min-height:42px}}
-@media(min-width:1000px){.g.main{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"b s" "b i";grid-template-rows:auto 1fr}#step{grid-area:s}#work{grid-area:b;align-content:start}#side{grid-area:i}}
+/* computers and tablets: size the bench to the screen */
+@media(min-width:760px){
+ #bench{padding-block:10px 16px}#bench header{gap:8px 12px;margin-bottom:10px}h1{font-size:24px}.brand{gap:8px}.brand svg{width:40px;height:40px}.brand small{font-size:12px;margin-top:2px}
+ #bench header button{min-height:36px;padding:5px 10px;font-size:14px}
+ .g{gap:8px}#bench .card{padding:10px 12px;font-size:15px;line-height:1.4}#step h2{font-size:19px}#bench .card h3{font-size:17px}#bench .card button,#bench .card select{min-height:36px;padding:5px 10px;font-size:14px}#bench .card .mut{font-size:14px}#bench .big{font-size:22px}
+ #tray{padding-top:8px}#tray button{min-height:34px;font-size:14px;padding:2px 5px}#tray svg{width:26px;height:16px}
+ #bar{min-height:40px}#bar button,#bar select{min-height:34px;padding:4px 9px;font-size:14px}#hint{font-size:14px}
+ #bd{min-width:0}#zm{display:none}#work{width:100%;max-width:clamp(560px,calc((100vh - 200px)*1.7256),880px);margin-inline:auto}
+ #psu{grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 12px}#psu label{display:flex;align-items:center;gap:10px;white-space:nowrap}#psu input{height:36px}#tools{grid-column:auto}#vv+div{font-size:13px}
+}
+@media(min-width:900px){.g.main{grid-template-columns:minmax(0,clamp(560px,calc((100vh - 200px)*1.7256),880px)) minmax(270px,340px);grid-template-areas:"b s" "b i";grid-template-rows:auto 1fr;justify-content:center}#step{grid-area:s}#work{grid-area:b;align-content:start}#side{grid-area:i}}
+@media(min-width:760px) and (pointer:coarse){#bench header button,#tray button,#bar button,#bar select,#bench .card button,#bench .card select,#psu input{min-height:44px}}
 </style>
 <section id="bench"><div class="w">
 <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"  aria-hidden="true"><rect x="3" y="3" width="214" height="214" rx="47" fill="#12232E"/><clipPath id="a"><rect x="6" y="6" width="208" height="208" rx="44"/></clipPath><g clip-path="url(#a)"><g transform="translate(6 6)"><path d="M -2.0 198.0 L 0.7 196.1 L 3.4 193.7 L 6.1 192.0 L 8.7 189.4 L 11.4 186.8 L 14.1 185.0 L 16.8 182.3 L 19.5 180.2 L 22.2 178.8 L 24.8 178.2 L 27.5 176.9 L 30.2 176.3 L 32.9 175.0 L 35.6 173.5 L 38.3 171.9 L 40.9 170.6 L 43.6 168.2 L 46.3 166.4 L 49.0 165.6 L 51.7 160.2 L 54.4 158.8 L 57.0 156.4 L 59.7 155.0 L 62.4 153.9 L 65.1 151.5 L 67.8 149.8 L 70.5 148.7 L 73.1 147.4 L 75.8 144.1 L 78.5 143.3 L 81.2 140.8 L 83.9 140.0 L 86.6 140.2 L 89.2 144.8 L 91.9 150.8 L 94.6 152.8 L 97.3 156.8 L 100.0 161.3 L 102.7 161.8 L 105.3 169.0 L 108.0 172.1 L 110.7 172.5 L 113.4 170.9 L 116.1 167.3 L 118.8 160.1 L 121.4 158.4 L 124.1 156.9 L 126.8 155.5 L 129.5 155.0 L 132.2 154.3 L 134.9 154.0 L 137.5 152.4 L 140.2 152.1 L 142.9 152.3 L 145.6 152.8 L 148.3 153.0 L 151.0 153.4 L 153.6 153.4 L 156.3 154.4 L 159.0 157.3 L 161.7 163.2 L 164.4 163.6 L 167.1 160.6 L 169.7 159.2 L 172.4 158.4 L 175.1 158.2 L 177.8 158.2 L 180.5 158.2 L 183.2 158.5 L 185.8 159.3 L 188.5 159.8 L 191.2 160.6 L 193.9 161.1 L 196.6 161.1 L 199.3 158.3 L 201.9 156.2 L 204.6 155.2 L 207.3 153.9 L 210.0 151.5 L 210 210 L -2 210 Z" fill="#2A4D5E"/><path d="M -2.0 198.0 L 0.7 196.1 L 3.4 193.7 L 6.1 192.0 L 8.7 189.4 L 11.4 186.8 L 14.1 185.0 L 16.8 182.3 L 19.5 180.2 L 22.2 178.8 L 24.8 178.2 L 27.5 176.9 L 30.2 176.3 L 32.9 175.0 L 35.6 173.5 L 38.3 171.9 L 40.9 170.6 L 43.6 168.2 L 46.3 166.4 L 49.0 165.6 L 51.7 160.2 L 54.4 158.8 L 57.0 156.4 L 59.7 155.0 L 62.4 153.9 L 65.1 151.5 L 67.8 149.8 L 70.5 148.7 L 73.1 147.4 L 75.8 144.1 L 78.5 143.3 L 81.2 140.8 L 83.9 140.0 L 86.6 140.2 L 89.2 144.8 L 91.9 150.8 L 94.6 152.8 L 97.3 156.8 L 100.0 161.3 L 102.7 161.8 L 105.3 169.0 L 108.0 172.1 L 110.7 172.5 L 113.4 170.9 L 116.1 167.3 L 118.8 160.1 L 121.4 158.4 L 124.1 156.9 L 126.8 155.5 L 129.5 155.0 L 132.2 154.3 L 134.9 154.0 L 137.5 152.4 L 140.2 152.1 L 142.9 152.3 L 145.6 152.8 L 148.3 153.0 L 151.0 153.4 L 153.6 153.4 L 156.3 154.4 L 159.0 157.3 L 161.7 163.2 L 164.4 163.6 L 167.1 160.6 L 169.7 159.2 L 172.4 158.4 L 175.1 158.2 L 177.8 158.2 L 180.5 158.2 L 183.2 158.5 L 185.8 159.3 L 188.5 159.8 L 191.2 160.6 L 193.9 161.1 L 196.6 161.1 L 199.3 158.3 L 201.9 156.2 L 204.6 155.2 L 207.3 153.9 L 210.0 151.5" fill="none" stroke="#B9D3DC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g></g><rect x="3" y="3" width="214" height="214" rx="47" fill="none" stroke="#E07A2E" stroke-width="6"/><path d="M33 55L55 79L33 103" fill="none" stroke="#E07A2E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 48H100A31 31 0 0 1 100 110H74Z" fill="#F5F6F4" stroke="#F5F6F4" stroke-width="4" stroke-linejoin="round"/><circle cx="146" cy="79" r="11.5" fill="#E07A2E"/><rect x="164" y="101" width="28" height="9" rx="2" fill="#E07A2E"/></svg><div><h1><b>cs</b><span>Logic</span></h1><small>by csTechnologies</small></div></div><button id="sv" title="Save or restore your progress">Save</button><nav class="scroll" id="tabs" aria-label="Lessons"></nav></header>
@@ -88,8 +100,8 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px
  <div id="sc"><svg id="bd" viewBox="0 0 742 430" tabindex="0" role="application" aria-label="Breadboard. Arrow keys move the cursor, Enter taps a hole."></svg></div></div>
  <div class="card" id="psu"><button id="pw">Power</button>
   <label for="vs" class="mut">Supply voltage<input id="vs" type="range" min="0" max="12" step="0.1"></label>
-  <div><div class="big" id="vv"></div><div class="mut" id="ia"></div></div></div>
- <div class="row"><button id="cl">Clear board</button><button id="zm">Fit board</button></div>
+  <div><div class="big" id="vv"></div><div class="mut" id="ia"></div></div>
+  <div class="row" id="tools"><button id="cl">Clear board</button><button id="zm">Fit board</button></div></div>
 </div>
 <div class="g" id="side">
  <div class="card" id="fail" role="alert" hidden></div>
