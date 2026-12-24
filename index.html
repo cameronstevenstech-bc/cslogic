@@ -163,6 +163,7 @@ const holes=p=>p.k=='ic'?Object.values(pins(p)):[p.a,p.b];
 const GATES=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]];
 
 /* ---------- state ---------- */
+const LINK=[w('T-29','B-29'),w('T+30','B+30')];
 const L1=[w('T+5','a5'),r('c5','c10',220),led('d10','d11'),w('a11','T-11')];
 const BASE3=[ic(10),w('T+10','a10'),w('T-29','B-29'),w('T+30','B+30'),w('j16','B-16')];
 const fresh=()=>({parts:[],v:5,on:true,dem:false,tr:0,of:false,wait:0,step:0,seen:{},exp:0,hist:[]});
@@ -178,27 +179,28 @@ const inputOK=k=>{const c=chip();if(!c)return false;const n=net(pins(c)[k]),o=(p
  return of('sw').some(p=>o(p)>4)&&of('res').some(p=>p.v>=1000&&o(p)!==null&&o(p)<.5)};
 const LES={
 l1:{t:'Light an LED',steps:[
+ {g:'Connect power and ground first. Link the top + rail to the bottom + rail, and top − to bottom −.',t:'Link the rails: one wire from top + (Vcc) to bottom +, and one from top − (ground) to bottom −.',add:LINK,ok:()=>goodLed(.002,.03)||has(['T+','B+'])&&has(['T-','B-'])},
  {g:'Bring 5 V from the top + rail to any five-hole strip.',t:'Bring power in. Run a wire from the top + rail to a5. The five holes a5 to e5 are joined inside the board, so all of them now sit at 5 V.',add:[L1[0]],ok:()=>goodLed(.002,.03)||of('wire').some(p=>(net(p.a)=='T+')!=(net(p.b)=='T+')&&!/^[TB]/.test(net(p.a)=='T+'?net(p.b):net(p.a)))},
  {g:'Add a resistor. One leg goes on the strip you just powered, the other on an empty strip.',t:'Add a 220 Ω resistor from c5 to c10. It will limit how much current can flow.',add:[L1[1]],ok:()=>goodLed(.002,.03)||of('res').some(p=>!same(p.a,p.b)&&(V(p.a)>1||V(p.b)>1))},
  {g:'Add the LED. Its long leg (+) goes on the strip where the resistor ends.',t:'Add the LED. Tap d10 first for the long leg (+), then d11 for the short leg (−).',add:[L1[2]],ok:()=>goodLed(.002,.03)||of('led').some(l=>!same(l.a,l.b)&&!pwr(net(l.a))&&of('res').some(q=>[q.a,q.b].some(h=>same(h,l.a))))},
- {g:'Close the loop back to the top − rail and light the LED.',t:'Close the loop: a wire from a11 to the top − rail. Current only flows when there is a complete path.',add:[L1[3]],ok:()=>goodLed(.002,.03)}],
+ {g:'Close the loop back to a − rail and light the LED.',t:'Close the loop: a wire from a11 to the top − rail. Current only flows when there is a complete path.',add:[L1[3]],ok:()=>goodLed(.002,.03)}],
  done:()=>{const l=of('led')[0],q=of('res')[0];return l&&q?`The LED is lit with ${fA(I(l))}. It keeps about ${fV(V(l.a)-V(l.b))} for itself, and the resistor takes the other ${fV(Math.abs(V(q.a)-V(q.b)))}. Tap a part to see its share.`:'You lit an LED.'},next:'l2'},
-l2:{t:'Burn one on purpose',start:L1,steps:[
+l2:{t:'Burn one on purpose',start:[...LINK,...L1],steps:[
  {g:'Change one part so that the LED burns out. Yes, on purpose.',t:'Tap the resistor and change it to 47 Ω. Watch the current beside the LED.',ok:()=>of('led').some(p=>p.dead)},
  {g:'Now fix it. Get a new LED running safely, under 20 mA.',t:'It burned out. Less resistance let too much current through. Replace the LED and set the resistor to 470 Ω.',ok:()=>goodLed(.003,.02)},
  {g:'Turn the supply up to 12 V and watch the current.',t:'Same resistor, more push: slide the supply up to 12 V and watch the current climb past 20 mA.',ok:()=>B.v>=11.8&&of('led').some(p=>p.dead||I(p)>.002)},
  {g:'Keep the LED under 20 mA at 12 V. Work out the resistor before you try values.',t:'Now choose a resistor that keeps the LED under 20 mA at 12 V. Work it out before you try values. Hints are there if you want the sum.',ok:()=>B.v>=11.8&&goodLed(.004,.02)}],
  done:()=>'The LED is safe at 12 V. Supply minus LED voltage, divided by the current you want, works for any LED.',next:'l3'},
 l3:{t:'NAND gate',steps:[
- {g:'Place the NAND chip so that it straddles the centre gap.',t:'Place the 74HC00 with pin 1 at f10. It straddles the centre gap, so each leg gets its own strip. The notch faces left.',add:[BASE3[0]],ok:()=>!!chip()},
  {g:'The bottom rails are dead until you link them. Join + to + and − to −.',t:'Link the rails. The top and bottom rails are separate on a real board. Wire top − to bottom −, and top + to bottom +.',add:[BASE3[2],BASE3[3]],ok:()=>has(['T+','B+'])&&has(['T-','B-'])},
+ {g:'Place the NAND chip so that it straddles the centre gap.',t:'Place the 74HC00 with pin 1 at f10. It straddles the centre gap, so each leg gets its own strip. The notch faces left.',add:[BASE3[0]],ok:()=>!!chip()},
  {g:'Power the chip: + to pin 14 (top left), − to pin 7 (bottom right).',t:'Power the chip: + rail to a10 (pin 14), and j16 (pin 7) to the bottom − rail.',add:[BASE3[1],BASE3[4]],ok:()=>pv(14)-pv(7)>4},
  {g:'Make input A. Pin 1 needs a switch to +, and a 10 kΩ resistor to −.',t:'Input A: a switch from the bottom + rail to j10 (pin 1), and a 10 kΩ resistor from i10 to the − rail. The resistor holds the input at 0 while the switch is open.',add:[sw('j10','B+8'),r('i10','B-3',10000)],ok:()=>inputOK(1)},
  {g:'Make input B the same way, on pin 2.',t:'Input B: the same again for pin 2, using j11 and i11.',add:[sw('j11','B+13'),r('i11','B-18',10000)],ok:()=>inputOK(2)},
  {g:'Show the output. Pin 3 drives an LED through a 330 Ω resistor, then back to −.',t:'Show the output: 330 Ω from g12 (pin 3) to g20, an LED from h20 to h21, then j21 to the bottom − rail.',add:[r('g12','g20',330),led('h20','h21','green'),w('j21','B-21')],ok:()=>of('led').some(p=>I(p)>.002)&&[...of('res'),...of('led')].some(p=>[p.a,p.b].some(h=>same(h,pins(chip())[3])))},
  {g:'Flip the two switches and fill in all four rows.',t:'Tap the two switches to try all four combinations. The table fills in as you go.',tt:1,ok:()=>Object.keys(B.seen).length>=4}],
  done:()=>'The LED goes out only when A and B are both on. That is NAND: “not both”. Every other gate can be built from it.',tt:1,next:'free'},
-lab:{t:'Overload lab'},free:{t:'Free build',start:L1}};
+lab:{t:'Overload lab'},free:{t:'Free build',start:[...LINK,...L1]}};
 const chipLab=(rev)=>[ic(10,rev),w('T+10','a10'),w('T-29','B-29'),w('j16','B-16'),w('j10','B-10'),w('j11','B-11')];
 const EXP=[
 {n:'LED, no resistor',q:'An LED straight across 5 V. What limits the current?',v:5,p:[w('T+5','a5'),led('c5','c6'),w('a6','T-6')],fx:'A 220 Ω resistor in series holds the LED near 13 mA.',f:L1},
@@ -210,6 +212,7 @@ const EXP=[
 
 /* ---------- hints: [hints], why ---------- */
 const HINT={l1:[
+ [['Two wires. Each one joins a rail at the top to the matching rail at the bottom. The far right is out of the way.','Join like to like. A wire from + to − is a dead short and will blow the fuse.'],'Circuit diagrams call the supply Vcc and the return ground. A real board keeps its top and bottom rails separate, so link them before anything else. Then power and ground are within reach from either half. It is also common to use one side for + and the other for −; then one link for − is enough. This lesson links both.'],
  [['Choose Wire. Start on the red + line at the top, and end in any hole in rows a to e.'],'The rail carries the supply along the whole board. Under each numbered column is a metal clip joining five holes, so a wire into a5, for example, also powers b5, c5, d5 and e5.'],
  [['Look at the column where your wire landed. Any free hole in that same group of five has the 5 V too.','The other leg goes at least three columns away, in a strip with nothing in it. Either way round works.'],'An LED cannot limit its own current. The resistor does that job: for a given voltage, more ohms means less current. Resistors have no direction, so you can fit them either way.'],
  [['Tap a hole in the same column as the far end of the resistor first. The second tap, for the short leg, goes one column over.','If you placed it the wrong way, select the LED and choose Flip.'],'LED stands for light-emitting diode. It lets current through one way only, from the long leg (+) to the short leg (−). Both legs need their own strip, or the board would bypass the LED.'],
@@ -220,8 +223,8 @@ l2:[
  [['Drag the supply slider all the way to the right.'],'The LED still keeps only about 2 V, so nearly all the extra voltage lands on the resistor: 10 V instead of 3 V. Current rises with it. A resistor chosen for 5 V is not automatically right for 12 V.'],
  [['Resistance = (supply − LED voltage) ÷ current. Here the supply is 12 V, the LED keeps about 2 V, and 20 mA is 0.020 A.','(12 − 2) ÷ 0.020 = 500 Ω. Resistors come in standard sizes, so go up to the next one: 560 Ω.'],'Rounding up gives slightly less current, which is safe. Rounding down gives more. This is Ohm’s law, V = I × R, rearranged to find R.']],
 l3:[
- [['Choose NAND, then tap a hole in row f. That is where pin 1 goes, and the chip covers seven columns to the right of it.'],'The gap down the middle exists for chips. It separates the top strips from the bottom ones, so pins facing each other are not joined. With the notch to the left, pin 1 is bottom left and the numbers run anticlockwise.'],
  [['Two wires. Put them at the far right, out of the way of the chip.','Join like to like. A wire from + to − is a dead short and will blow the fuse.'],'The four rails are separate strips of metal. Forgetting to link them is one of the most common reasons a real build does nothing.'],
+ [['Choose NAND, then tap a hole in row f. That is where pin 1 goes, and the chip covers seven columns to the right of it.'],'The gap down the middle exists for chips. It separates the top strips from the bottom ones, so pins facing each other are not joined. With the notch to the left, pin 1 is bottom left and the numbers run anticlockwise.'],
  [['The pin numbers are printed on the chip. Any free hole in the same column, on the same side of the gap, connects to that pin.'],'Chips need their own power, on top of the signals. Circuit diagrams often leave these two connections out, but nothing works without them.'],
  [['Two parts, and both touch the pin 1 column. The switch goes to the bottom + rail and the resistor to the bottom − rail.','New resistors start at 220 Ω. Select it and change the value to 10 kΩ.'],'An open switch connects to nothing, which is not the same as 0. A chip input left like that drifts and flips at random. The resistor gently pulls it to 0, and 10 kΩ is high enough that very little current is wasted when the switch is closed.'],
  [['Same pattern, one column over. Remember to change the resistor to 10 kΩ.'],'Each input needs its own pull-down resistor. Sharing one would tie A and B together, so they could never differ.'],
@@ -256,8 +259,8 @@ function diag(){const st=LES[mode].steps?.[B.step],strip=n=>allH.filter(h=>net(h
   if(y&&V(ot(y))<4)return{t:`The far end of ${y.name} should be on a + rail.`,h:[ot(y)]};if(!z&&!y)return null;if(!z)return{t:'The switch is in. Pin '+(B.step-2)+' still needs its 10 kΩ resistor to −.'};if(!y)return{t:'The resistor is in. Pin '+(B.step-2)+' still needs its switch to +.'}}
  const back=B.parts.find(p=>(p.k=='led'||p.k=='diode')&&V(p.b)-V(p.a)>1);if(back)return{t:`${back.name} is facing backwards, so it blocks the current. Tap it and choose Flip.`,h:[back.a,back.b]};
  const over=B.parts.find(p=>p.k!='wire'&&load(p).u>1.005);if(over&&!(mode=='l2'&&B.step!=1))return{t:`${over.name} is over its rating. ${over.k=='ic'?load(over).txt:over.k=='led'?'Add resistance in series with it.':'Raise the resistance in this loop or lower the supply.'}`,h:holes(over)};
- const lone=(p,h)=>{const n=net(h);return n!='T+'&&n!='T-'&&!B.parts.some(o=>o!==p&&holes(o).some(x=>net(x)==n))},close=!st||(mode=='l1'&&B.step==3)||(mode=='l3'&&B.step==5);
- for(const p of B.parts){if(p.k=='ic')continue;for(const h of[p.a,p.b]){const n=net(h);if(!lone(p,h)||!(close||(lone(p,p.a)&&lone(p,p.b))))continue;
+ const lone=(p,h)=>{const n=net(h);return n!='T+'&&n!='T-'&&!B.parts.some(o=>o!==p&&holes(o).some(x=>net(x)==n))},close=!st||(mode=='l1'&&B.step==4)||(mode=='l3'&&B.step==5);
+ for(const p of B.parts){if(p.k=='ic'||p.k=='wire'&&[p.a,p.b].every(h=>net(h).length>1))continue;for(const h of[p.a,p.b]){const n=net(h);if(!lone(p,h)||!(close||(lone(p,p.a)&&lone(p,p.b))))continue;
   return n[0]=='B'?{t:`${p.name} goes to the ${nice(h)}, but that rail is not linked to the top one, so it has no power.`,h:strip(n)}:{t:`One end of ${p.name} is alone in ${nn(n)}. Nothing else is in that strip, so the loop stops there.`,h:strip(n)}}}
  const c=chip();if(c&&!c.pow&&(!st||B.step>2||(B.step==2&&B.tr>1)))return{t:`${c.name} has no power. Pin 14 needs +, and pin 7 needs −.`,h:[pins(c)[14],pins(c)[7]]};
  if(!st){const fl=c&&c.pow&&used(c).find(k=>c.fl.includes(k));if(fl)return{t:`${c.name} pin ${fl} is not connected to anything, so it flips at random.`,h:[pins(c)[fl]]};
@@ -280,8 +283,9 @@ let demo=null;const setv=v=>()=>{B.v=v},pickN=n=>()=>{sel=B.parts.find(p=>p.name
 const DEMO={
 l1:[{t:'This is a breadboard. Parts push into the holes, and metal clips underneath join them. No soldering.',spot:'sc'},
  {t:'These long lines are the rails. The red + rail carries the supply, and the blue − rail takes the current back.',hl:['T+','T-']},
+ {t:'Connect power and ground first. The top and bottom rails are separate, so link + to + and − to −.',ps:LINK},
  {t:'Under each column is a clip that joins five holes. a5 to e5 are all one connection. The column next door is separate.',hl:['U5']},
- {t:'Pick a part from this strip, then tap two holes. First, a wire from the + rail to a5.',ps:[L1[0]]},
+ {t:'Pick a part from this strip, then tap two holes. Next, a wire from the + rail to a5.',ps:[L1[0]]},
  {t:'Next, a resistor. It shares the powered strip, and it will hold the current back.',ps:[L1[1]]},
  {t:'Now the LED. Its long leg (+) goes on the strip where the resistor ends.',ps:[L1[2]]},
  {t:'Nothing yet, because there is no way back. One last wire to the − rail closes the loop.',ps:[L1[3]]},
@@ -289,13 +293,13 @@ l1:[{t:'This is a breadboard. Parts push into the holes, and metal clips underne
  {t:'Tap any part to see its voltage, current and heat. Controls to change, flip or remove it appear just above the board.',f:pickN('R1'),spot:'ins'},
  {t:'This slider sets the supply. More voltage pushes more current. At 7 V the LED is past its 20 mA rating, so a warning appears.',f:setv(7),spot:'psu'},
  {t:'That is the whole idea. I have cleared the board, so now you light the LED. Your holes do not have to match mine.',end:1}],
-l2:[{t:'Here is the LED circuit from the first lesson, running at a safe 14 mA.',start:L1},
+l2:[{t:'Here is the LED circuit from the first lesson, running at a safe 14 mA.',start:[...LINK,...L1]},
  {t:'Tap the resistor and its controls appear above the board. This one is 220 Ω.',f:pickN('R1'),spot:'bar'},
  {t:'Raise it to 1 kΩ. More resistance means less current, so the LED dims.',f:val('R1',1000)},
  {t:'Back to 220 Ω, and it brightens again. The resistor decides how hard the LED is driven.',f:val('R1',220)},
  {t:'Everything is back as it was. Your turn: find out what happens when you go too far the other way.',end:1}],
-l3:[{t:'This chip holds four NAND gates. It sits across the centre gap, so the legs on each side stay separate.',ps:[BASE3[0]]},
- {t:'The top and bottom rails are not joined on a real board, so link − to − and + to +.',ps:[BASE3[2],BASE3[3]]},
+l3:[{t:'Connect power and ground first. The top and bottom rails are not joined on a real board, so link − to − and + to +.',ps:[BASE3[2],BASE3[3]]},
+ {t:'This chip holds four NAND gates. It sits across the centre gap, so the legs on each side stay separate.',ps:[BASE3[0]]},
  {t:'The chip needs power of its own: + to pin 14, and − to pin 7. The numbers are printed on it.',ps:[BASE3[1],BASE3[4]]},
  {t:'Input A is pin 1. A switch connects it to +, and a 10 kΩ resistor holds it at 0 when the switch is open.',ps:[sw('j10','B+8'),r('i10','B-3',10000)]},
  {t:'Input B is pin 2, built the same way.',ps:[sw('j11','B+13'),r('i11','B-18',10000)]},
@@ -426,6 +430,13 @@ const STATIC=(()=>{let s='<defs><radialGradient id="hot"><stop offset="0" stop-c
  for(let n=1;n<31;n++)if(n==1||n%5==0)s+=`<text x="${30+n*P}" y="84" text-anchor="middle" style="font-size:12px">${n}</text><text x="${30+n*P}" y="354" text-anchor="middle" style="font-size:12px">${n}</text>`;
  s+=allH.map(h=>{const q=hp(h);return`<rect x="${q.x-3.5}" y="${q.y-3.5}" width="7" height="7" rx="1.5" fill="#3c4246"/>`}).join('');return s})();
 $('bd').innerHTML=STATIC+'<g id="dyn"></g><g id="ov" pointer-events="none"></g><g id="hand" pointer-events="none" visibility="hidden"><circle r="11" fill="#ffb400" opacity=".55"/><path d="M0 0v26l6-6 5 11 5-2-5-11h9z" fill="#fff" stroke="#12232e" stroke-width="2" stroke-linejoin="round"/></g>';
+// a tag on each rail: what, if anything, it is wired to
+function railTags(){const up={},root=n=>{while(up[n])n=up[n];return n};for(const p of of('wire')){const a=root(net(p.a)),b=root(net(p.b));if(a!=b)up[a]=b}
+ let s='';for(const[n,y]of[['T+',14],['T-',64],['B+',366],['B-',416]]){const plus=root(n)==root('T+'),minus=root(n)==root('T-'),live=plus||minus;
+  const t=plus&&minus?'shorted':plus?(B.on&&!trip?'+'+B.v.toFixed(1)+' V':'+ power off'):minus?'ground, 0 V':'not connected',c=plus?'#b51a18':minus?'#1d47a8':'#5d6468',w=t.length*6.4+14;
+  if(!live)s+=`<path d="M46 ${y}H696" stroke="#f1f1ec" stroke-width="4"/><path d="M46 ${y}H696" stroke="#8b9296" stroke-width="2" stroke-dasharray="6 6"/>`;
+  s+=`<rect class="rail-tag" x="46" y="${y-7.5}" width="${w}" height="15" rx="7.5" fill="${live?c:'#f1f1ec'}" stroke="${c}"/><text x="${46+w/2}" y="${y+4}" text-anchor="middle" style="font-size:11px;fill:${live?'#fff':c};stroke:none">${t}</text>`}
+ return s}
 function drawOv(){let s='';const st=LES[mode].steps?.[B.step];if(shown()&&match())for(const p of st.add)if(!placed(p))for(const h of p.k=='ic'?['f'+p.n]:[p.a,p.b]){const q=hp(h);s+=`<circle class="ghost" cx="${q.x}" cy="${q.y}" r="9" fill="none" stroke="#e0115f" stroke-width="3"/>`}
  if(cur&&tool!='sel'){const q=hp(cur),n=net(cur);s+=allH.filter(h=>net(h)==n).map(h=>{const z=hp(h);return`<circle cx="${z.x}" cy="${z.y}" r="7" fill="#ffb400" opacity=".45"/>`}).join('')+`<circle cx="${q.x}" cy="${q.y}" r="9" fill="none" stroke="#12232e" stroke-width="2"/>`}
  if(first){const q=hp(first);s+=`<circle cx="${q.x}" cy="${q.y}" r="8" fill="#ffb400" stroke="#12232e" stroke-width="2"/>`;if(cur){const z=hp(cur);s+=`<path d="M${q.x} ${q.y}L${z.x} ${z.y}" stroke="#12232e" stroke-width="3" stroke-dasharray="5 5"/>`}}
@@ -497,7 +508,7 @@ function refresh(){dirty=false;solve();
  const L=LES[mode],s0=B.step;if(L.steps&&!demo)while(B.step<L.steps.length&&L.steps[B.step].ok())B.step++;if(s0!=B.step){B.h=0;B.y=false;B.tr=0;B.of=false;B.wait=0}
  if(!demo&&!B.of&&L.steps?.[B.step]){const ad=L.steps[B.step].add||[];if(B.tr>=Math.max(1,ad.length+ad.some(q=>q.k=='res'&&q.v!=220)))B.of=true}
  const o={ic:0,wire:3,res:2,diode:2,sw:2,led:4};
- $('dyn').innerHTML=[...B.parts].sort((a,b)=>o[a.k]-o[b.k]).map(p=>p.k=='ic'?drawIC(p):draw2(p)).join('');drawOv();panels();if(s0!=B.step){reveal();dirty=true}save()}
+ $('dyn').innerHTML=railTags()+[...B.parts].sort((a,b)=>o[a.k]-o[b.k]).map(p=>p.k=='ic'?drawIC(p):draw2(p)).join('');drawOv();panels();if(s0!=B.step){reveal();dirty=true}save()}
 function reveal(){const p=LES[mode].steps?.[B.step]?.add?.[0];const e=$('sc');if(p&&shown()&&e.scrollWidth>e.clientWidth){const x=hp(p.k=='ic'?'f'+(p.n+3):p.a).x*e.scrollWidth/W;e.scrollTo({left:x-e.clientWidth/2,behavior:'smooth'})}}
 const snap=()=>JSON.stringify(B.parts.map(({k,a,b,v,c,on,n,rev,id,name})=>({k,a,b,v,c,on,n,rev,id,name})));
 const entry=l=>({s:snap(),v:B.v,st:B.step,l});
