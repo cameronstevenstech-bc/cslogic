@@ -8,6 +8,9 @@
 <meta property="og:url" content="https://cameronstevenstech-bc.github.io/cslogic/">
 <meta property="og:image" content="https://cameronstevenstech-bc.github.io/cslogic/brand/social.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12232e">
+<meta name="apple-mobile-web-app-title" content="csLogic">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="csTechnologies">
@@ -34,7 +37,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 </style></head><body>
 <style>
 #bench{background:var(--mat);padding-block:18px 26px}
-#sv{margin-left:auto;order:1}#tabs{flex:0 1 auto}#tray button[aria-pressed=true],#ed button[aria-pressed=true]{background:var(--acc);color:#12232e;border-color:var(--acc)}@media(max-width:1000px){#tabs{order:2;flex:1 0 100%}}#ed button{min-width:76px}
+#sv{margin-left:auto;order:1}#tabs{flex:0 1 auto}#tray button[aria-pressed=true]{background:#e07a2e}#tray button:focus-visible{outline-offset:-3px}@media(max-width:1000px){#tabs{order:2;flex:1 0 100%}}
 #bench header{color:#fff;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:14px}
 h1{font-size:34px;letter-spacing:-.03em;line-height:1}h1 span{font-weight:400}.brand{display:flex;align-items:center;gap:12px}.brand svg{width:56px;height:56px;flex:none}.brand small{display:block;font-size:14px;color:#aebbc3;margin-top:4px}nav{padding:3px}
 nav button{background:transparent;color:#fff;border-color:#ffffff80}nav button[aria-pressed=true]{background:var(--acc);color:#12232e;border-color:var(--acc)}
@@ -44,13 +47,15 @@ nav button{background:transparent;color:#fff;border-color:#ffffff80}nav button[a
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mut{color:var(--mut);font-size:15px}
 #step .hint{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--warn)}#step .why{margin-top:10px;padding:10px 12px;border-radius:6px;background:light-dark(#e2f1ee,#17403a)}#step .hint b,#step .why b{display:block}#warn li p{color:var(--mut);font-size:15px;margin-bottom:6px}#abt{margin-top:10px;font-size:15px}#abt p+p{margin-top:6px}
-#step.dm{position:sticky;top:0;z-index:5;box-shadow:0 6px 18px #0005}#step.dm>p{min-height:4.5em}#sc,#psu,#ins,#tray{scroll-margin:260px 0 12px}
-.spot{outline:4px solid #ffb400;outline-offset:3px;border-radius:8px}#hand{transition:transform .8s ease-in-out}.pri{background:var(--acc);border-color:var(--acc);color:#12232e}
+#step.dm{position:sticky;top:0;z-index:5;box-shadow:0 6px 18px #0005}#step.dm>p{min-height:4.5em}#kit,#bar,#sc,#psu,#ins,#tray{scroll-margin:260px 0 12px}
+.spot{outline:4px solid #ffb400;outline-offset:3px;border-radius:8px}#tray .spot{outline-offset:-4px}#hand{transition:transform .8s ease-in-out}.pri{background:var(--acc);border-color:var(--acc);color:#12232e}
 #step table{border-collapse:collapse;margin-top:10px}#step td,#step th{border:1px solid var(--line);padding:3px 14px;text-align:center}
-#tray{padding:3px}
-#tray button{display:flex;align-items:center;gap:8px}#tray svg{width:30px;height:18px}
-#hint{color:#fff;min-height:24px;font-weight:500}
-#sc{overflow-x:auto;border-radius:8px;box-shadow:0 5px 0 #0004;background:#f1f1ec}
+#kit{border-radius:8px;box-shadow:0 5px 0 #0004;background:#f1f1ec;color:#12232e}
+#tray{display:flex;padding-top:10px;border-radius:8px 8px 0 0;overflow:hidden;background:radial-gradient(circle at 8px 5px,#12232e 2.2px,transparent 2.7px) 0 0/16px 10px repeat-x,#dfe1da}
+#tray button{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:3px 5px 4px;border:0;border-left:1px dashed #a9b0b0;border-radius:0;background:none;color:#12232e;font-size:13px}#tray button:first-child{border-left:0}#tray svg{width:30px;height:18px}
+#bar{display:flex;gap:6px;align-items:center;min-height:48px;padding:3px 6px 3px 12px}#bar button,#bar select{min-height:42px;padding:6px 10px;font-size:15px;background:#fff;color:#12232e;border-color:#c3ccd1}#bar button:disabled{opacity:.4}#ctx{display:flex;flex:1;gap:6px;align-items:center}#ctx b{white-space:nowrap}#ctx select{min-width:76px}#hist{display:flex;gap:6px;margin-left:auto}
+#hint{flex:1;font-size:15px;line-height:1.25;font-weight:500}
+#sc{overflow-x:auto;border-radius:0 0 8px 8px}
 #bd{display:block;width:100%;min-width:742px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #bd.fit{min-width:0}
 #bd text{font:500 13px "Space Grotesk",sans-serif;fill:#454b50}#dyn .p>text{paint-order:stroke;stroke:#f1f1ec;stroke-width:4px}
@@ -69,17 +74,18 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px
 #warn ul{margin:0;padding-left:20px}
 [hidden]{display:none!important}
 @media(max-width:600px){#psu{grid-template-columns:auto 1fr}#psu label{grid-row:2;grid-column:1/-1}}
-@media(min-width:1000px){#tray{flex-wrap:wrap}.g.main{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"b s" "b i";grid-template-rows:auto 1fr}#step{grid-area:s}#work{grid-area:b;align-content:start}#side{grid-area:i}}
+@media(max-width:600px){.brand svg{width:44px;height:44px}#bench{padding-top:12px}#bench header{gap:8px 16px;margin-bottom:10px}#ctx b{display:none}#bar{padding-left:10px}#bar button,#bar select{padding:6px 8px}#ctx select{min-width:64px;max-width:92px}#rct{gap:5px}#rct button{padding:8px 7px}}
+@media(min-width:760px){#tray button{flex-direction:row;gap:7px;font-size:15px;min-height:42px}}
+@media(min-width:1000px){.g.main{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"b s" "b i";grid-template-rows:auto 1fr}#step{grid-area:s}#work{grid-area:b;align-content:start}#side{grid-area:i}}
 </style>
 <section id="bench"><div class="w">
 <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"  aria-hidden="true"><rect x="3" y="3" width="214" height="214" rx="47" fill="#12232E"/><clipPath id="a"><rect x="6" y="6" width="208" height="208" rx="44"/></clipPath><g clip-path="url(#a)"><g transform="translate(6 6)"><path d="M -2.0 198.0 L 0.7 196.1 L 3.4 193.7 L 6.1 192.0 L 8.7 189.4 L 11.4 186.8 L 14.1 185.0 L 16.8 182.3 L 19.5 180.2 L 22.2 178.8 L 24.8 178.2 L 27.5 176.9 L 30.2 176.3 L 32.9 175.0 L 35.6 173.5 L 38.3 171.9 L 40.9 170.6 L 43.6 168.2 L 46.3 166.4 L 49.0 165.6 L 51.7 160.2 L 54.4 158.8 L 57.0 156.4 L 59.7 155.0 L 62.4 153.9 L 65.1 151.5 L 67.8 149.8 L 70.5 148.7 L 73.1 147.4 L 75.8 144.1 L 78.5 143.3 L 81.2 140.8 L 83.9 140.0 L 86.6 140.2 L 89.2 144.8 L 91.9 150.8 L 94.6 152.8 L 97.3 156.8 L 100.0 161.3 L 102.7 161.8 L 105.3 169.0 L 108.0 172.1 L 110.7 172.5 L 113.4 170.9 L 116.1 167.3 L 118.8 160.1 L 121.4 158.4 L 124.1 156.9 L 126.8 155.5 L 129.5 155.0 L 132.2 154.3 L 134.9 154.0 L 137.5 152.4 L 140.2 152.1 L 142.9 152.3 L 145.6 152.8 L 148.3 153.0 L 151.0 153.4 L 153.6 153.4 L 156.3 154.4 L 159.0 157.3 L 161.7 163.2 L 164.4 163.6 L 167.1 160.6 L 169.7 159.2 L 172.4 158.4 L 175.1 158.2 L 177.8 158.2 L 180.5 158.2 L 183.2 158.5 L 185.8 159.3 L 188.5 159.8 L 191.2 160.6 L 193.9 161.1 L 196.6 161.1 L 199.3 158.3 L 201.9 156.2 L 204.6 155.2 L 207.3 153.9 L 210.0 151.5 L 210 210 L -2 210 Z" fill="#2A4D5E"/><path d="M -2.0 198.0 L 0.7 196.1 L 3.4 193.7 L 6.1 192.0 L 8.7 189.4 L 11.4 186.8 L 14.1 185.0 L 16.8 182.3 L 19.5 180.2 L 22.2 178.8 L 24.8 178.2 L 27.5 176.9 L 30.2 176.3 L 32.9 175.0 L 35.6 173.5 L 38.3 171.9 L 40.9 170.6 L 43.6 168.2 L 46.3 166.4 L 49.0 165.6 L 51.7 160.2 L 54.4 158.8 L 57.0 156.4 L 59.7 155.0 L 62.4 153.9 L 65.1 151.5 L 67.8 149.8 L 70.5 148.7 L 73.1 147.4 L 75.8 144.1 L 78.5 143.3 L 81.2 140.8 L 83.9 140.0 L 86.6 140.2 L 89.2 144.8 L 91.9 150.8 L 94.6 152.8 L 97.3 156.8 L 100.0 161.3 L 102.7 161.8 L 105.3 169.0 L 108.0 172.1 L 110.7 172.5 L 113.4 170.9 L 116.1 167.3 L 118.8 160.1 L 121.4 158.4 L 124.1 156.9 L 126.8 155.5 L 129.5 155.0 L 132.2 154.3 L 134.9 154.0 L 137.5 152.4 L 140.2 152.1 L 142.9 152.3 L 145.6 152.8 L 148.3 153.0 L 151.0 153.4 L 153.6 153.4 L 156.3 154.4 L 159.0 157.3 L 161.7 163.2 L 164.4 163.6 L 167.1 160.6 L 169.7 159.2 L 172.4 158.4 L 175.1 158.2 L 177.8 158.2 L 180.5 158.2 L 183.2 158.5 L 185.8 159.3 L 188.5 159.8 L 191.2 160.6 L 193.9 161.1 L 196.6 161.1 L 199.3 158.3 L 201.9 156.2 L 204.6 155.2 L 207.3 153.9 L 210.0 151.5" fill="none" stroke="#B9D3DC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g></g><rect x="3" y="3" width="214" height="214" rx="47" fill="none" stroke="#E07A2E" stroke-width="6"/><path d="M33 55L55 79L33 103" fill="none" stroke="#E07A2E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 48H100A31 31 0 0 1 100 110H74Z" fill="#F5F6F4" stroke="#F5F6F4" stroke-width="4" stroke-linejoin="round"/><circle cx="146" cy="79" r="11.5" fill="#E07A2E"/><rect x="164" y="101" width="28" height="9" rx="2" fill="#E07A2E"/></svg><div><h1><b>cs</b><span>Logic</span></h1><small>by csTechnologies</small></div></div><button id="sv" title="Save or restore your progress">Save</button><nav class="scroll" id="tabs" aria-label="Lessons"></nav></header>
 <div class="g main">
 <div class="card" id="step" aria-live="polite"></div>
 <div class="g" id="work">
- <div class="scroll" id="tray" role="toolbar" aria-label="Parts and tools"></div>
- <p id="hint" aria-live="polite"></p>
- <div class="row" id="ed" role="toolbar" aria-label="Edit"><button id="un">Undo</button><button id="rd">Redo</button><button id="rm">Remove a part</button></div>
- <div id="sc"><svg id="bd" viewBox="0 0 742 430" tabindex="0" role="application" aria-label="Breadboard. Arrow keys move the cursor, Enter taps a hole."></svg></div>
+ <div id="kit"><div id="tray" role="toolbar" aria-label="Parts"></div>
+ <div id="bar"><p id="hint" aria-live="polite"></p><div id="ctx" role="toolbar" aria-label="Selected part"></div><button id="dn">Done</button><span id="hist"><button id="un">Undo</button><button id="rd">Redo</button></span></div>
+ <div id="sc"><svg id="bd" viewBox="0 0 742 430" tabindex="0" role="application" aria-label="Breadboard. Arrow keys move the cursor, Enter taps a hole."></svg></div></div>
  <div class="card" id="psu"><button id="pw">Power</button>
   <label for="vs" class="mut">Supply voltage<input id="vs" type="range" min="0" max="12" step="0.1"></label>
   <div><div class="big" id="vv"></div><div class="mut" id="ia"></div></div></div>
@@ -99,10 +105,12 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px
 #rcc h2{font-size:22px;margin-bottom:6px}#rcc .row{margin-top:12px}#rcc .big{font-size:34px;margin-top:4px}#rcc input{font:500 18px "Space Grotesk",sans-serif;width:150px;min-height:44px;padding:8px 10px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
 #rcc .box{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--warn)}#rcc .box.g1{background:light-dark(#e2f1ee,#17403a)}#rcc .box p+p{margin-top:6px}
 #rct{padding:3px}#rct button{background:transparent;color:#fff;border-color:#ffffff80}#rct button[aria-pressed=true]{background:#fff;color:#12232e}
+#rsv text{font:500 22px "Space Grotesk",sans-serif;fill:#12232e}#rout{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:center}#rout div{text-align:center}#rout b{display:block;font-size:26px;line-height:1.15}#rout small{font-size:15px;color:#4a5a64}#rout .o b{color:#b51a18}
+#rctl{display:grid;gap:4px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:10px}#rctl label{font-size:15px;color:#4a5a64}#rctl label b{color:#12232e;font-size:17px}#rctl input{display:block;width:100%;height:44px;accent-color:#c8601a}#rch{max-width:100%;margin-bottom:10px}#jobs{padding-left:20px;margin:8px 0}#jobs li{margin-bottom:6px}
 @media(min-width:1000px){#rcv{grid-template-columns:minmax(0,1fr) 380px}#rct{grid-column:1/-1}}
 </style>
-<div class="scroll" id="rct"><button data-r="learn">Watch</button><button data-r="try">Practise</button><button data-r="dec">Decoder</button><button data-r="back">Back to the board</button></div>
-<div id="rcp"><svg id="rsv" viewBox="0 0 600 170" role="img"></svg><div id="rrow"></div><div id="rsw"></div></div>
+<div class="scroll" id="rct"><button data-r="intro">Basics</button><button data-r="learn">Read rings</button><button data-r="try">Practise</button><button data-r="dec">Decoder</button></div>
+<div id="rcp"><svg id="rsv" viewBox="0 0 600 170" role="img"></svg><div id="rrow"></div><div id="rsw"></div><div id="rout"></div><div id="rctl"></div></div>
 <div class="card" id="rcc" aria-live="polite"></div>
 </div></div></section>
 <style>
@@ -130,6 +138,14 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px
 <details id="cd"><summary>Can’t download? Use a save code</summary><p>Copy the code and keep it in a note or email. To restore, paste it here.</p><textarea id="cv" aria-label="Save code" spellcheck="false"></textarea><div class="row"><button id="cc">Copy my save code</button><button id="cr">Restore from this code</button></div></details>
 </div></section>
 <style>#ft{background:#12232e;color:#f5f6f4;padding-block:28px 36px}#ft .w{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline}#ft a{color:#f08a3c;display:inline-block;padding-block:8px}#ft p:first-child{font-size:20px;flex:1 1 280px}</style>
+<style>#app{padding-block:32px 40px}#app h2{font-size:30px;margin-bottom:8px}#app p{max-width:68ch}#app .row{margin-top:14px}#app ul{margin:12px 0 0;padding-left:22px;max-width:68ch}#app li{margin-bottom:6px}#upd{position:fixed;inset:auto 16px 16px;margin:auto;max-width:480px;z-index:9;background:#12232e;color:#f5f6f4;border:2px solid #e07a2e;border-radius:8px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}</style>
+<section id="app"><div class="w"><h2>Install csLogic</h2>
+<p>Install it to open csLogic from its own icon and use it without an internet connection. It’s free, and it takes well under 1 MB.</p>
+<div class="row"><button class="pri" id="inb" hidden>Install csLogic</button></div>
+<ul id="how"><li><b>iPhone or iPad:</b> open this page in Safari, tap Share, then Add to Home Screen.</li><li><b>Android:</b> open the browser menu, then choose Install app or Add to Home screen.</li><li><b>Computer or Chromebook:</b> in Chrome or Edge, use the install icon in the address bar.</li></ul>
+<p class="mut" id="ios" style="margin-top:12px" hidden>On iPhone and iPad, the installed app keeps its own progress. To bring yours along, download your progress here first, then restore it in the app.</p>
+</div></section>
+<div id="upd" role="status" hidden><span>A new version of csLogic is ready.</span><button class="pri" id="upb">Reload</button></div>
 <footer id="ft"><div class="w"><p>Happy to help, any time.</p><p>© 2026 <b>cs</b>Technologies, MIT licence</p><a href="https://www.cstevens.ca">cstevens.ca</a><a href="https://github.com/cameronstevenstech-bc/cslogic">Source on GitHub</a></div></footer>
 <script>
 const $=i=>document.getElementById(i),P=22,W=742,H=430,ROWS={'T+':28,'T-':50,a:94,b:116,c:138,d:160,e:182,f:248,g:270,h:292,i:314,j:336,'B+':380,'B-':402};
@@ -196,21 +212,21 @@ const EXP=[
 const HINT={l1:[
  [['Choose Wire. Start on the red + line at the top, and end in any hole in rows a to e.'],'The rail carries the supply along the whole board. Under each numbered column is a metal clip joining five holes, so a wire into a5, for example, also powers b5, c5, d5 and e5.'],
  [['Look at the column where your wire landed. Any free hole in that same group of five has the 5 V too.','The other leg goes at least three columns away, in a strip with nothing in it. Either way round works.'],'An LED cannot limit its own current. The resistor does that job: for a given voltage, more ohms means less current. Resistors have no direction, so you can fit them either way.'],
- [['Tap a hole in the same column as the far end of the resistor first. The second tap, for the short leg, goes one column over.','If you placed it the wrong way, select the LED and choose Turn around.'],'LED stands for light-emitting diode. It lets current through one way only, from the long leg (+) to the short leg (−). Both legs need their own strip, or the board would bypass the LED.'],
+ [['Tap a hole in the same column as the far end of the resistor first. The second tap, for the short leg, goes one column over.','If you placed it the wrong way, select the LED and choose Flip.'],'LED stands for light-emitting diode. It lets current through one way only, from the long leg (+) to the short leg (−). Both legs need their own strip, or the board would bypass the LED.'],
  [['The short leg of the LED still goes nowhere. Its strip needs a wire to the − rail.','Trace it with your finger: + rail, wire, resistor, LED, wire, − rail. A gap anywhere stops everything.'],'Current is a loop, not a one-way delivery. Until the last wire goes in, no current flows anywhere in the circuit, even though the 5 V is already there.']],
 l2:[
- [['Which part is holding the current back? Give it less resistance.','Choose Select and tap the resistor. Its value menu appears in the panel.','Give it a second or two after changing it. The LED heats up before it fails.'],'The LED keeps about 2 V, so the resistor gets the other 3 V. Current is that voltage divided by the resistance: 3 V ÷ 220 Ω is about 14 mA, but 3 V ÷ 47 Ω is over 50 mA. A little resistance also hides inside the LED, so the real figure is slightly lower.'],
+ [['Which part is holding the current back? Give it less resistance.','Tap the resistor. Its value menu appears just above the board.','Give it a second or two after changing it. The LED heats up before it fails.'],'The LED keeps about 2 V, so the resistor gets the other 3 V. Current is that voltage divided by the resistance: 3 V ÷ 220 Ω is about 14 mA, but 3 V ÷ 47 Ω is over 50 mA. A little resistance also hides inside the LED, so the real figure is slightly lower.'],
  [['Press Replace it on the red card, then select the resistor and pick 470 Ω.','Change the resistor first if you like. With 47 Ω still there, the new LED burns out too.'],'A burned-out LED usually goes open, like a cut wire, so the current drops to zero. Replacing a part without fixing the cause just burns the next one.'],
  [['Drag the supply slider all the way to the right.'],'The LED still keeps only about 2 V, so nearly all the extra voltage lands on the resistor: 10 V instead of 3 V. Current rises with it. A resistor chosen for 5 V is not automatically right for 12 V.'],
  [['Resistance = (supply − LED voltage) ÷ current. Here the supply is 12 V, the LED keeps about 2 V, and 20 mA is 0.020 A.','(12 − 2) ÷ 0.020 = 500 Ω. Resistors come in standard sizes, so go up to the next one: 560 Ω.'],'Rounding up gives slightly less current, which is safe. Rounding down gives more. This is Ohm’s law, V = I × R, rearranged to find R.']],
 l3:[
- [['Choose NAND chip, then tap a hole in row f. That is where pin 1 goes, and the chip covers seven columns to the right of it.'],'The gap down the middle exists for chips. It separates the top strips from the bottom ones, so pins facing each other are not joined. With the notch to the left, pin 1 is bottom left and the numbers run anticlockwise.'],
+ [['Choose NAND, then tap a hole in row f. That is where pin 1 goes, and the chip covers seven columns to the right of it.'],'The gap down the middle exists for chips. It separates the top strips from the bottom ones, so pins facing each other are not joined. With the notch to the left, pin 1 is bottom left and the numbers run anticlockwise.'],
  [['Two wires. Put them at the far right, out of the way of the chip.','Join like to like. A wire from + to − is a dead short and will blow the fuse.'],'The four rails are separate strips of metal. Forgetting to link them is one of the most common reasons a real build does nothing.'],
  [['The pin numbers are printed on the chip. Any free hole in the same column, on the same side of the gap, connects to that pin.'],'Chips need their own power, on top of the signals. Circuit diagrams often leave these two connections out, but nothing works without them.'],
  [['Two parts, and both touch the pin 1 column. The switch goes to the bottom + rail and the resistor to the bottom − rail.','New resistors start at 220 Ω. Select it and change the value to 10 kΩ.'],'An open switch connects to nothing, which is not the same as 0. A chip input left like that drifts and flips at random. The resistor gently pulls it to 0, and 10 kΩ is high enough that very little current is wasted when the switch is closed.'],
  [['Same pattern, one column over. Remember to change the resistor to 10 kΩ.'],'Each input needs its own pull-down resistor. Sharing one would tie A and B together, so they could never differ.'],
  [['It is the same loop as your first LED, except that pin 3 takes the place of the + rail.','If everything is placed and it is dark, check that at least one switch is off.'],'The output pin acts like a small power source: about 5 V for 1 and 0 V for 0. It can only supply a few milliamps comfortably, so the LED needs its resistor here too.'],
- [['Choose Select, then tap a switch on the board to flip it.','The four combinations are off-off, on-off, off-on and on-on.'],'NAND means “not AND”. AND gives 1 only when both inputs are 1, and NAND gives the opposite. A table of every input combination is called a truth table, and it describes a gate completely.']],
+ [['Tap a switch on the board to flip it.','The four combinations are off-off, on-off, off-on and on-on.'],'NAND means “not AND”. AND gives 1 only when both inputs are 1, and NAND gives the opposite. A table of every input combination is called a truth table, and it describes a gate completely.']],
 lab:[
  [['An LED keeps about 2 V. Something has to take up the other 3 V. What else is in the loop?'],'Only the tiny resistance inside the LED and the wires is left to limit the current, so hundreds of milliamps rush through a 20 mA part.'],
  [['Heat in watts = voltage × voltage ÷ resistance. Try 5 × 5 ÷ 22.'],'5 × 5 ÷ 22 is about 1.1 W, over four times what a quarter-watt resistor can shed. Resistors protect other parts, but they have limits of their own.'],
@@ -224,21 +240,21 @@ const ABOUT={wire:()=>['A wire joins two strips so they sit at the same voltage.
  diode:()=>['A diode is a one-way valve for current. It conducts from the plain end to the striped end and keeps about 0.7 V while it does. It is often used to protect a circuit from a battery put in backwards.'],
  sw:p=>['A switch makes or breaks the loop. '+(p.on?'It is on now, so it acts like a wire.':'It is off now, so no current passes and the full voltage can appear across it.')],
  ic:()=>['The 74HC00 holds four separate NAND gates. Each output is 0 only when both of its inputs are 1.','It needs 2 to 6 V between pin 14 (+) and pin 7 (−). Every input in use must be driven to + or −, never left loose.']};
-const whyOf=x=>/burned out/.test(x)?'A burned part acts like a gap in the loop. Fix the cause before you replace it.':/same strip/.test(x)?'The metal under a strip is an easier path than the part, so current goes around it. Move one leg to another column.':/backwards/.test(x)?'LEDs and diodes conduct one way only. Select it and choose Turn around.':/not connected/.test(x)?'Tie it to + for 1 or − for 0, or use a switch with a 10 kΩ resistor to −.':/250 mW/.test(x)?'Extra heat builds up until the resistor fails. A higher resistance or a lower voltage reduces it.':/20 mA|200 mA/.test(x)?'More series resistance, or a lower supply voltage, brings the current down.':/its 6 V/.test(x)?'Turn the supply down to 5 V. A resistor is not the fix for this one.':/25 mA/.test(x)?'Raise the resistor between the output pin and whatever it drives.':/Reverse/.test(x)?'Select the chip and choose Turn around.':'';
+const whyOf=x=>/burned out/.test(x)?'A burned part acts like a gap in the loop. Fix the cause before you replace it.':/same strip/.test(x)?'The metal under a strip is an easier path than the part, so current goes around it. Move one leg to another column.':/backwards/.test(x)?'LEDs and diodes conduct one way only. Select it and choose Flip.':/not connected/.test(x)?'Tie it to + for 1 or − for 0, or use a switch with a 10 kΩ resistor to −.':/250 mW/.test(x)?'Extra heat builds up until the resistor fails. A higher resistance or a lower voltage reduces it.':/20 mA|200 mA/.test(x)?'More series resistance, or a lower supply voltage, brings the current down.':/its 6 V/.test(x)?'Turn the supply down to 5 V. A resistor is not the fix for this one.':/25 mA/.test(x)?'Raise the resistor between the output pin and whatever it drives.':/Reverse/.test(x)?'Select the chip and choose Flip.':'';
 // look at the board and name the first thing that would stop it working
 function diag(){const st=LES[mode].steps?.[B.step],strip=n=>allH.filter(h=>net(h)==n);
  if(!B.parts.length)return mode=='free'?{t:'The board is empty. Start with a wire from the top + rail to a strip.'}:null;
  if(trip)return{t:'The fuse has blown. Find the path from + to − that has nothing in it to limit the current, then reset the fuse.'};
- const d=B.parts.find(p=>p.dead);if(d)return{t:`${d.name} is burned out, so the loop is broken there. Tap it and choose Replace it.`,h:holes(d)};
+ const d=B.parts.find(p=>p.dead);if(d)return{t:`${d.name} is burned out, so the loop is broken there. Tap it and choose Replace.`,h:holes(d)};
  if(!B.on)return mode=='lab'?null:{t:'The power is off. Nothing will happen until you turn it on.'};
  if(B.v<2)return{t:`The supply is at only ${B.v.toFixed(1)} V. A red LED needs about 2 V before it lights at all.`};
  for(const p of B.parts)if(p.k!='ic'&&same(p.a,p.b))return{t:`Both ends of ${p.name} are in the same strip, so current goes around it. Move one end to a different column.`,h:[p.a,p.b]};
- const rs=n=>of('res').some(q=>net(q.a)==n||net(q.b)==n),bk=st&&of('led').find(p=>rs(net(p.b))&&!rs(net(p.a))&&!pwr(net(p.a)));if(bk)return{t:`${bk.name} is in backwards. Its short leg is on the resistor side. Tap it and choose Turn around.`,h:[bk.a,bk.b]};
+ const rs=n=>of('res').some(q=>net(q.a)==n||net(q.b)==n),bk=st&&of('led').find(p=>rs(net(p.b))&&!rs(net(p.a))&&!pwr(net(p.a)));if(bk)return{t:`${bk.name} is in backwards. Its short leg is on the resistor side. Tap it and choose Flip.`,h:[bk.a,bk.b]};
  const ov=mode=='l1'&&of('led').find(p=>pwr(net(p.a))&&!goodLed(.002,.03)&&of('res').some(q=>[q.a,q.b].some(h=>same(h,p.a))));if(ov)return{t:`${ov.name} is on the powered strip, so current would skip the resistor. Move its long leg to the far end of the resistor.`,h:[ov.a]};
  if(mode=='l3'&&(B.step==3||B.step==4)&&chip()){const n=net(pins(chip())[B.step-2]),on=k=>of(k).find(p=>net(p.a)==n||net(p.b)==n),ot=p=>net(p.a)==n?p.b:p.a,z=on('res'),y=on('sw');
   if(z&&V(ot(z))>=.5)return{t:`The far end of ${z.name} should be on a − rail.`,h:[ot(z)]};if(z&&z.v<1000)return{t:`${z.name} is only ${fR(z.v)}. Tap it and change the value to 10 kΩ.`,h:[z.a,z.b]};
   if(y&&V(ot(y))<4)return{t:`The far end of ${y.name} should be on a + rail.`,h:[ot(y)]};if(!z&&!y)return null;if(!z)return{t:'The switch is in. Pin '+(B.step-2)+' still needs its 10 kΩ resistor to −.'};if(!y)return{t:'The resistor is in. Pin '+(B.step-2)+' still needs its switch to +.'}}
- const back=B.parts.find(p=>(p.k=='led'||p.k=='diode')&&V(p.b)-V(p.a)>1);if(back)return{t:`${back.name} is facing backwards, so it blocks the current. Tap it and choose Turn around.`,h:[back.a,back.b]};
+ const back=B.parts.find(p=>(p.k=='led'||p.k=='diode')&&V(p.b)-V(p.a)>1);if(back)return{t:`${back.name} is facing backwards, so it blocks the current. Tap it and choose Flip.`,h:[back.a,back.b]};
  const over=B.parts.find(p=>p.k!='wire'&&load(p).u>1.005);if(over&&!(mode=='l2'&&B.step!=1))return{t:`${over.name} is over its rating. ${over.k=='ic'?load(over).txt:over.k=='led'?'Add resistance in series with it.':'Raise the resistance in this loop or lower the supply.'}`,h:holes(over)};
  const lone=(p,h)=>{const n=net(h);return n!='T+'&&n!='T-'&&!B.parts.some(o=>o!==p&&holes(o).some(x=>net(x)==n))},close=!st||(mode=='l1'&&B.step==3)||(mode=='l3'&&B.step==5);
  for(const p of B.parts){if(p.k=='ic')continue;for(const h of[p.a,p.b]){const n=net(h);if(!lone(p,h)||!(close||(lone(p,p.a)&&lone(p,p.b))))continue;
@@ -265,16 +281,16 @@ const DEMO={
 l1:[{t:'This is a breadboard. Parts push into the holes, and metal clips underneath join them. No soldering.',spot:'sc'},
  {t:'These long lines are the rails. The red + rail carries the supply, and the blue − rail takes the current back.',hl:['T+','T-']},
  {t:'Under each column is a clip that joins five holes. a5 to e5 are all one connection. The column next door is separate.',hl:['U5']},
- {t:'Pick a part from this row, then tap two holes. First, a wire from the + rail to a5.',ps:[L1[0]]},
+ {t:'Pick a part from this strip, then tap two holes. First, a wire from the + rail to a5.',ps:[L1[0]]},
  {t:'Next, a resistor. It shares the powered strip, and it will hold the current back.',ps:[L1[1]]},
  {t:'Now the LED. Its long leg (+) goes on the strip where the resistor ends.',ps:[L1[2]]},
  {t:'Nothing yet, because there is no way back. One last wire to the − rail closes the loop.',ps:[L1[3]]},
  {t:'It lights. The moving dashes show current going round, and the tag shows how much.'},
- {t:'Tap any part to see its voltage, current and heat. This is where you change its value or turn it around.',f:pickN('R1'),spot:'ins'},
+ {t:'Tap any part to see its voltage, current and heat. Controls to change, flip or remove it appear just above the board.',f:pickN('R1'),spot:'ins'},
  {t:'This slider sets the supply. More voltage pushes more current. At 7 V the LED is past its 20 mA rating, so a warning appears.',f:setv(7),spot:'psu'},
  {t:'That is the whole idea. I have cleared the board, so now you light the LED. Your holes do not have to match mine.',end:1}],
 l2:[{t:'Here is the LED circuit from the first lesson, running at a safe 14 mA.',start:L1},
- {t:'Select the resistor and its value shows in the panel. This one is 220 Ω.',f:pickN('R1'),spot:'ins'},
+ {t:'Tap the resistor and its controls appear above the board. This one is 220 Ω.',f:pickN('R1'),spot:'bar'},
  {t:'Raise it to 1 kΩ. More resistance means less current, so the LED dims.',f:val('R1',1000)},
  {t:'Back to 220 Ω, and it brightens again. The resistor decides how hard the LED is driven.',f:val('R1',220)},
  {t:'Everything is back as it was. Your turn: find out what happens when you go too far the other way.',end:1}],
@@ -287,7 +303,7 @@ l3:[{t:'This chip holds four NAND gates. It sits across the centre gap, so the l
  {t:'Both switches are off and the LED is on. Turn on A alone, and it stays lit.',f:flip('S1'),at:'j9',look:14},
  {t:'Your turn. The board is clear. Build it, then find out which switch settings turn the LED off.',end:1}]};
 const TOOL_OF=p=>document.querySelector(`[data-t=${p.k}]`);
-const spot=e=>{document.querySelectorAll('.spot').forEach(x=>x.classList.remove('spot'));if(e){e.classList.add('spot');if(e.closest('#tray'))$('tray').scrollTo({left:e.offsetLeft-$('tray').offsetLeft-60,behavior:'smooth'});else e.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+const spot=e=>{document.querySelectorAll('.spot').forEach(x=>x.classList.remove('spot'));if(e){e.classList.add('spot');e.scrollIntoView({block:'nearest',behavior:'smooth'})}};
 const hand=(h,look)=>{const g=$('hand');if(!h){g.setAttribute('visibility','hidden');return}const q=hp(h);g.setAttribute('visibility','visible');g.style.transform=`translate(${q.x}px,${q.y}px)`;const e=$('sc');if(e.scrollWidth>e.clientWidth)e.scrollTo({left:(look?30+look*P:q.x)*e.scrollWidth/W-e.clientWidth/2,behavior:'smooth'})};
 function scene(i){const D=DEMO[mode];hand(null);first=null;sel=null;fail=null;trip=false;B=fresh();
  for(let j=0;j<=i;j++){const c=D[j];if(c.end){loadP(LES[mode].start||[]);B.v=5;break}if(c.start)c.start.forEach(p=>add(p));if(j<i){c.ps?.forEach(p=>add(p));c.f?.()}}
@@ -296,8 +312,8 @@ function scene(i){const D=DEMO[mode];hand(null);first=null;sel=null;fail=null;tr
  for(const p of c.ps||[]){const[a,b]=p.k=='ic'?['f'+p.n]:[p.a,p.b],s0=p.k=='sw'||p.k=='res'?1:1;
   q.push([t,()=>{spot(TOOL_OF(p));hand(a)}]);t+=1.1*s0;if(b){q.push([t,()=>{first=a;cur=null;hand(b)}]);t+=1.1}q.push([t,()=>{first=null;add(p);spot(null)}]);t+=.5}
  demo={...demo,i,e:0,q,len:Math.max(t+1.2,c.t.split(' ').length*.36+1.6),hl:c.hl};
- if(c.ps)$('sc').scrollIntoView({block:'nearest',behavior:'smooth'});spot(c.spot?$(c.spot):null);if(!c.spot&&!c.ps&&!c.end)$('sc').scrollIntoView({block:'nearest',behavior:'smooth'});dirty=true}
-function startDemo(){tool='sel';$('work').inert=$('side').inert=true;$('step').classList.add('dm');$('hint').textContent='Demo playing. You get the board next.';demo={pause:matchMedia('(prefers-reduced-motion:reduce)').matches};scene(0)}
+ if(c.ps)$('kit').scrollIntoView({block:'nearest',behavior:'smooth'});spot(c.spot?$(c.spot):null);if(!c.spot&&!c.ps&&!c.end)$('kit').scrollIntoView({block:'nearest',behavior:'smooth'});dirty=true}
+function startDemo(){tool='sel';$('work').inert=$('side').inert=true;$('step').classList.add('dm');note='Demo playing. You get the board next.';$('hint').textContent=note;demo={pause:matchMedia('(prefers-reduced-motion:reduce)').matches};scene(0)}
 function stopDemo(){if(!demo)return;demo=null;hand(null);spot(null);$('work').inert=$('side').inert=false;$('step').classList.remove('dm');B=S[mode];first=null;sel=null;fail=null;trip=false;hint();dirty=true}
 function stepDemo(dt){if(demo.pause)return;demo.e+=dt;while(demo.q.length&&demo.q[0][0]<=demo.e){demo.q.shift()[1]();dirty=true}
  if(demo.e>demo.len&&demo.i<DEMO[mode].length-1)scene(demo.i+1)}
@@ -421,15 +437,15 @@ const placed=q=>B.parts.some(p=>p.k==q.k&&(p.k=='ic'?p.n==q.n:(p.a==q.a&&p.b==q.
 
 /* ---------- panels ---------- */
 const ICON={sel:'<path d="M8 1v15l4-4 3 5 2-1-3-5h6z" fill="currentColor"/>',met:'<path d="M3 15a12 12 0 0 1 24 0M15 15l6-8" stroke="currentColor" stroke-width="2.5" fill="none"/>',wire:'<path d="M2 14Q15 -4 28 14" stroke="#cf2320" stroke-width="4" fill="none"/>',res:'<path d="M0 9h30" stroke="#8d959b" stroke-width="2"/><rect x="5" y="4" width="20" height="10" rx="4" fill="#dcc08e"/><path d="M10 4v10M15 4v10M20 4v10" stroke="#7a4a21" stroke-width="2.5"/>',led:'<path d="M12 9v9M18 9v9" stroke="#8d959b" stroke-width="2"/><path d="M7 12V8a8 7 0 0 1 16 0v4z" fill="#ff2a1f"/>',diode:'<path d="M0 9h30" stroke="#8d959b" stroke-width="2"/><rect x="6" y="4" width="18" height="10" rx="3" fill="#e08a3c"/><path d="M20 4v10" stroke="#111" stroke-width="3"/>',sw:'<rect x="3" y="3" width="24" height="12" rx="3" fill="#7d878d"/><rect x="16" y="5" width="9" height="8" fill="#7be08f"/>',ic:'<rect x="2" y="4" width="26" height="10" fill="#59636a"/><path d="M5 1v3M12 1v3M19 1v3M26 1v3M5 14v3M12 14v3M19 14v3M26 14v3" stroke="#8d959b" stroke-width="2"/>'};
-const TOOLS={sel:'Select',wire:'Wire',res:'Resistor',led:'LED',diode:'Diode',sw:'Switch',ic:'NAND chip',met:'Multimeter'};
+const TOOLS={wire:'Wire',res:'Resistor',led:'LED',diode:'Diode',sw:'Switch',ic:'NAND',met:'Meter'};
 $('tray').innerHTML=Object.keys(TOOLS).map(k=>`<button data-t="${k}"><svg viewBox="0 0 30 18" aria-hidden="true">${ICON[k]}</svg>${TOOLS[k]}</button>`).join('');
-$('tabs').innerHTML=Object.keys(LES).flatMap(k=>[`<button data-m="${k}">${LES[k].t}</button>`,...(k=='l2'?['<button data-m="rc">Resistor colours</button>']:[])]).join('');
-const setTool=t=>{tool=t;rm=false;first=null;if(t!='sel')sel=null;hint();dirty=true};
+$('tabs').innerHTML=Object.keys(LES).flatMap(k=>[`<button data-m="${k}">${LES[k].t}</button>`,...(k=='l2'?['<button data-m="rc">Resistors</button>']:[])]).join('');
+const setTool=t=>{tool=t;first=null;if(t!='sel')sel=null;hint();dirty=true};
 let note='';
-function hint(m){note=m||'';const T={sel:'Tap a part to inspect, change or remove it. Tap a switch to flip it.',wire:'Tap the hole for one end.',res:'Tap the hole for one leg.',led:'Tap the hole for the long leg (+).',diode:'Tap the hole for the unstriped end (+).',sw:'Tap the hole for one leg.',ic:'Tap where pin 1 goes in row f.',met:'Tap any hole to move the '+mv+' probe.'};
+function hint(m){note=m||'';const T={sel:'Pick a part above, or tap one on the board to change it.',wire:'Wire: tap the hole for one end.',res:'Resistor: tap the hole for one leg.',led:'LED: tap the hole for the long leg (+).',diode:'Diode: tap the hole for the plain end (+).',sw:'Switch: tap the hole for one leg.',ic:'NAND chip: tap where pin 1 goes in row f.',met:'Meter: tap a hole to move the '+(mv=='red'?'red':'black')+' probe.'};
  $('hint').textContent=note||(first?`${first} is set. Tap the hole for the ${tool=='led'?'short leg (−)':tool=='diode'?'striped end (−)':'other end'}.`:T[tool])}
 function tt(){return'<table><tr><th>A</th><th>B</th><th>Output</th></tr>'+['00','01','10','11'].map(k=>`<tr><td>${k[0]}</td><td>${k[1]}</td><td>${B.seen[k]??'?'}</td></tr>`).join('')+'</table>'}
-let rcOn=false,stepKey='',abt=false,rm=false;
+let rcOn=false,ctxKey='',stepKey='',abt=false;
 function panels(){
  const L=LES[mode];let h='';
  if(demo)h=demoCard();
@@ -440,17 +456,21 @@ function panels(){
  if(stepKey!=h){const a=document.activeElement,k=$('step').contains(a)&&a.dataset.a,x=a?.id=='ex';$('step').innerHTML=h;stepKey=h;if(k)($('step').querySelector(`[data-a="${k}"]`)||$('step').querySelector('[data-a=hide]'))?.focus();if(x)$('ex')?.focus()}
  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==(rcOn?'rc':mode)));document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tool));
  $('pw').setAttribute('aria-pressed',B.on&&!trip);$('pw').textContent=trip?'Reset fuse':B.on?'Power is on':'Power is off';$('vs').value=B.v;$('vv').textContent=B.v.toFixed(1)+' V';$('ia').textContent='Drawing '+fA(sol.is);
- {const h=B.hist.at(-1),d=B.redo?.at(-1),q=tool=='sel'&&B.parts.find(x=>x.id==sel);$('un').disabled=!!demo||!(h||first);$('un').textContent=first?'Cancel':'Undo';$('un').title=h?'Undo '+h.l:'';$('rd').disabled=!!demo||!d;$('rd').title=d?'Redo '+d.l:'';$('rm').textContent=q?'Remove '+q.name:'Remove a part';$('rm').setAttribute('aria-pressed',rm);$('rm').disabled=!B.parts.length}
+ {const h=B.hist.at(-1),d=B.redo?.at(-1);$('un').disabled=!!demo||!(h||first);$('un').title=h?'Undo '+h.l:'';$('rd').disabled=!!demo||!d;$('rd').title=d?'Redo '+d.l:'';ctx()}
  $('fail').hidden=!fail;if(fail)$('fail').innerHTML=`<h3>${fail.h}</h3><p>${fail.t}</p><p style="margin-top:6px">${fail.a}</p><div class="row">${fail.id?`<button data-a="rep">Replace it</button>`:'<button data-a="fuse">Reset fuse</button>'}</div>`;
  const hush=!demo&&L.steps&&B.step<L.steps.length&&!B.h,ws=warnings().filter(x=>!hush||!/backwards|same strip/.test(x));$('warn').hidden=!ws.length;$('warn').innerHTML='<h3>Watch out</h3><ul>'+ws.map(x=>`<li>${x}<p>${whyOf(x)}</p></li>`).join('')+'</ul>';
  inspect();sheet(ws)}
-function inspect(){const e=$('ins');if(e.contains(document.activeElement)&&document.activeElement.tagName=='SELECT'&&e.dataset.k==sel+tool){live();return}e.dataset.k=sel+tool;
+// the row under the tape: instructions, or the controls of the part you tapped
+function ctx(){const p=tool=='sel'&&B.parts.find(x=>x.id==sel);let c='';
+ if(p){const o=(L,cur,f)=>L.map(v=>`<option value="${v}" ${v==cur?'selected':''}>${f(v)}</option>`).join('');c=`<b>${p.name}</b>`;
+  if(p.dead)c+='<button data-a="rep1">Replace</button>';else{if(p.k=='res')c+=`<select id="val" aria-label="Value of ${p.name}">${o(RV,p.v,fR)}</select>`;if(p.k=='led')c+=`<select id="val" aria-label="Colour of ${p.name}">${o(Object.keys(LC),p.c,v=>v[0].toUpperCase()+v.slice(1))}</select>`;if(p.k=='sw')c+=`<button data-a="tog">Turn ${p.on?'off':'on'}</button>`;if(['led','diode','ic'].includes(p.k))c+='<button data-a="flip" title="Turn it around">Flip</button>'}
+  c+=`<button data-a="del" aria-label="Remove ${p.name}">Remove</button>`}
+ $('hint').hidden=!!p;$('ctx').hidden=!p;$('dn').hidden=tool=='sel';$('dn').textContent=first?'Cancel':'Done';
+ if(c!=ctxKey){ctxKey=c;const e=document.activeElement,k=$('ctx').contains(e)&&(e.id||e.dataset.a);$('ctx').innerHTML=c;if(k)($(k)||$('ctx').querySelector(`[data-a="${k}"]`))?.focus()}}
+function inspect(){const e=$('ins');
  if(tool=='met'){const f=[red,blk].some(h=>!sol.fl?.has(net(h)));e.innerHTML=`<h3>Multimeter</h3><div class="big">${f?'Floating':fV(V(red)-V(blk))}</div><p class="mut" style="margin-top:6px">Red on ${nice(red)}, black on ${nice(blk)}.${f?' One probe is on a strip that is not connected to the supply.':''}</p><div class="row"><button data-a="pr" aria-pressed="${mv=='red'}">Move red</button><button data-a="pb" aria-pressed="${mv=='blk'}">Move black</button></div>`;return}
- const p=B.parts.find(x=>x.id==sel);if(!p){e.innerHTML='<h3>Nothing selected</h3><p class="mut">Choose Select, then tap a part to see its voltage, current and heat, change its value, flip it or remove it.</p>';return}
- let c='';if(p.k=='res')c=`<label for="val" class="mut">Value</label><select id="val">${RV.map(v=>`<option value="${v}" ${v==p.v?'selected':''}>${fR(v)}</option>`).join('')}</select><button data-a="rings">Read its rings</button>`;
- if(p.k=='led')c=`<label for="val" class="mut">Colour</label><select id="val">${Object.keys(LC).map(v=>`<option ${v==p.c?'selected':''}>${v}</option>`).join('')}</select>`;
- if(p.k=='sw')c=`<button data-a="tog">Turn ${p.on?'off':'on'}</button>`;
- e.innerHTML=`<h3>${KIND[p.k]} ${p.name}</h3><div id="lv"></div><div class="row">${c}${p.dead?'<button data-a="rep1">Replace it</button>':''}${['led','diode','ic'].includes(p.k)?`<button data-a="flip">Turn around</button>`:''}<button data-a="del">Remove</button><button data-a="abt" aria-pressed="${abt}">How it works</button></div><div id="abt"></div>`;live()}
+ const p=B.parts.find(x=>x.id==sel);if(!p){e.innerHTML='<h3>Nothing selected</h3><p class="mut">Tap a part on the board to see its voltage, current and heat.</p>';return}
+ e.innerHTML=`<h3>${p.k=='led'?'':KIND[p.k]+' '}${p.name}</h3><div id="lv"></div><div class="row"><button data-a="abt" aria-pressed="${abt}">How it works</button>${p.k=='res'?'<button data-a="rings">Read its rings</button>':''}</div><div id="abt"></div>`;live()}
 function live(){const p=B.parts.find(x=>x.id==sel);if(!p||!$('lv'))return;const l=load(p);let h='';
  if(p.dead)h='<p>Burned out. It no longer conducts.</p>';
  else if(p.k=='ic')h=`<p class="mut">${p.pow?'Powered at '+fV(p.vc):'No power between pin 14 (+) and pin 7 (−)'}. Pin 1 A, pin 2 B, pin 3 output. Three more gates sit on pins 4-5-6, 9-10-8 and 12-13-11.</p>`;
@@ -484,7 +504,7 @@ const entry=l=>({s:snap(),v:B.v,st:B.step,l});
 const push=(l,quiet)=>{if(!quiet)B.tr=(B.tr||0)+1;B.hist.push(entry(l));if(B.hist.length>60)B.hist.shift();B.redo=[]};
 const travel=(from,to,word)=>{if(first){first=null;hint('Cancelled. Nothing was placed.');dirty=true;return}
  const e=B[from]?.pop();if(!e)return;(B[to]??=[]).push(entry(e.l));B.parts=JSON.parse(e.s);B.v=e.v;if(B.step!=e.st){B.step=e.st;B.h=0;B.y=false;B.tr=0;B.of=false;B.wait=0}
- uid=Math.max(uid,...B.parts.map(p=>p.id+1));fail=null;trip=false;sel=null;rm=false;hint(word+': '+e.l+'.');dirty=true};
+ uid=Math.max(uid,...B.parts.map(p=>p.id+1));fail=null;trip=false;sel=null;hint(word+': '+e.l+'.');dirty=true};
 const heal=p=>{p.dead=false;p.s=0;p.boom=0;if(fail?.id==p.id)fail=null};
 const taken=h=>B.parts.some(p=>holes(p).includes(h));
 function put(p){const hs=holes(p),t=hs.find(taken);if(t)return hint(`${niceH(t)} already has a leg in it. Each hole takes one.`),false;push('adding the '+KIND[p.k].replace('Wire','wire').replace('Res','res').replace('Diode','diode').replace('Switch','switch'));add(p);dirty=true;return true}
@@ -493,17 +513,18 @@ function tap(h){cur=h;if(tool=='met'){if(mv=='red')red=h;else blk=h;dirty=true;r
  if(taken(h)){hint(`${niceH(h)} already has a leg in it. Each hole takes one.`);return}
  if(!first||first==h){first=first?null:h;hint();dirty=true;return}
  const a=hp(first),b=hp(h);if((tool=='res'||tool=='diode')&&Math.hypot(a.x-b.x,a.y-b.y)<P*3-1){hint('That is too close. The body needs its legs at least three holes apart.');return}
- const f=first;first=null;if(put(tool=='wire'?w(f,h):tool=='res'?r(f,h,220):tool=='led'?led(f,h):tool=='diode'?dio(f,h):sw(f,h))){if(tool!='wire')sel=B.parts.at(-1).id;const t=tool;hint(t=='res'?'Placed at 220 Ω. Change the value in the panel.':'');if(t!='wire'){tool='sel'}}}
+ const f=first;first=null;if(put(tool=='wire'?w(f,h):tool=='res'?r(f,h,220):tool=='led'?led(f,h):tool=='diode'?dio(f,h):sw(f,h))){if(tool!='wire')sel=B.parts.at(-1).id;const t=tool;hint();if(t!='wire'){tool='sel'}}}
 const near=e=>{const q=$('bd').getBoundingClientRect(),x=(e.clientX-q.left)*W/q.width,y=(e.clientY-q.top)*H/q.height;let m=null,d=24;for(const h of allH){const z=hp(h),t=Math.hypot(z.x-x,z.y-y);if(t<d){d=t;m=h}}return m};
-function pick(id){const p=B.parts.find(x=>x.id==id);sel=id;if(rm){rm=false;hint();act('del');return}if(p?.k=='sw'){push('flipping '+p.name);p.on=!p.on}dirty=true}
+function pick(id){const p=B.parts.find(x=>x.id==id);sel=id;if(p?.k=='sw'){push('flipping '+p.name);p.on=!p.on}dirty=true}
 $('bd').addEventListener('click',e=>{if(tool=='sel'){const g=e.target.closest('.p');if(g)pick(+g.dataset.id);else{sel=null;dirty=true}}else{const h=near(e);if(h)tap(h)}});
 $('bd').addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||tool=='sel')return;const h=near(e);if(h!=cur){cur=h;drawOv()}});
 $('bd').addEventListener('keydown',e=>{const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],K=Object.keys(ROWS);if(D){e.preventDefault();const q=hp(cur||'a5');cur=K[Math.max(0,Math.min(13,K.indexOf(q.r)+D[1]))]+Math.max(1,Math.min(30,q.n+D[0]));if(tool=='sel')hint(cur);drawOv()}
  else if(e.key=='Enter'&&cur){if(tool!='sel')tap(cur);else{const p=B.parts.find(p=>holes(p).includes(cur));if(p)pick(p.id)}}else if(e.key=='Escape')setTool('sel');else if((e.key=='Delete'||e.key=='Backspace')&&sel)act('del')});
-$('tray').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)};
+$('tray').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t==tool?'sel':b.dataset.t)};
+$('dn').onclick=()=>setTool('sel');
 const loadP=(ps)=>{B.parts=[];ps.forEach(p=>add(p));fail=null;trip=false;sel=null;first=null};
 const begin=m=>{S[m]=fresh();B=S[m];if(m=='lab'){loadP(EXP[0].p);B.on=false}else loadP(LES[m].start||[])};
-function go(m){closeRc();stopDemo();mode=m;fail=null;trip=false;sel=null;tool='sel';first=null;rm=false;if(S[m])B=S[m];else begin(m);hint();dirty=true;$('sc').scrollLeft=0;if(DEMO[m]&&!B.dem)startDemo()}
+function go(m){closeRc();stopDemo();mode=m;fail=null;trip=false;sel=null;tool='sel';first=null;if(S[m])B=S[m];else begin(m);hint();dirty=true;$('sc').scrollLeft=0;if(DEMO[m]&&!B.dem)startDemo()}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.m=='rc'?openRc():go(b.dataset.m)};
 function exp(i){if(i!=B.exp){B.h=0;B.y=false;B.of=false;B.wait=0;B.fired=false}B.exp=i;B.fixed=false;B.hist=[];loadP(EXP[i].p);B.v=EXP[i].v;B.on=false}
 function act(a){const p=B.parts.find(x=>x.id==sel);
@@ -520,13 +541,12 @@ function act(a){const p=B.parts.find(x=>x.id==sel);
  if(a=='hint')B.h=(B.h||0)+1;if(a=='hide')B.h=0;if(a=='why')B.y=!B.y;if(a=='chk')B.h=B.h?0:1;if(a=='abt')abt=!abt;
  if(a=='rings'&&p){openRc(p.v);return}
  if(a=='pr')mv='red';if(a=='pb')mv='blk';if(a=='pr'||a=='pb')hint();dirty=true}
-$('step').onclick=$('side').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)};
+$('step').onclick=$('side').onclick=$('ctx').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)};
 $('step').addEventListener('change',e=>{if(e.target.id=='ex'){exp(+e.target.value);dirty=true}});
-$('side').addEventListener('change',e=>{if(e.target.id!='val')return;const p=B.parts.find(x=>x.id==sel);push('changing '+p.name);if(p.k=='res')p.v=+e.target.value;else p.c=e.target.value;dirty=true});
+$('ctx').addEventListener('change',e=>{if(e.target.id!='val')return;const p=B.parts.find(x=>x.id==sel);push('changing '+p.name);if(p.k=='res')p.v=+e.target.value;else p.c=e.target.value;dirty=true});
 $('pw').onclick=()=>{if(trip)act('fuse');else B.on=!B.on;dirty=true};
 let vd=false;$('vs').onchange=()=>vd=false;$('vs').oninput=e=>{if(!vd){push('changing the supply',true);vd=true}B.v=+e.target.value;dirty=true};
 $('un').onclick=()=>travel('hist','redo','Undid');$('rd').onclick=()=>travel('redo','hist','Redid');
-$('rm').onclick=()=>{const p=tool=='sel'&&B.parts.find(x=>x.id==sel);if(p)act('del');else{const on=!rm;setTool('sel');rm=on;if(on)hint('Tap the part you want to remove.')}dirty=true};
 $('cl').onclick=()=>{push('clearing the board');B.parts=[];fail=null;trip=false;sel=null;first=null;hint('Board cleared. Undo brings it back.');dirty=true};
 document.addEventListener('keydown',e=>{if(demo||rcOn||!(e.ctrlKey||e.metaKey)||/TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k=='z'||k=='y'){e.preventDefault();k=='y'||e.shiftKey?travel('redo','hist','Redid'):travel('hist','redo','Undid')}});
 $('zm').onclick=()=>{const f=$('bd').classList.toggle('fit');$('zm').textContent=f?'Enlarge board':'Fit board'};
@@ -534,7 +554,7 @@ $('cp').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(md
 /* ---------- resistor colours ---------- */
 const CN=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','White','Gold','Silver'],CX=['#161616','#7a4a21','#d0211c','#f07c12','#f4d316','#2c9a3f','#2456c7','#7d3fa8','#8b8f92','#ffffff','#c79a2b','#bcc2c6'];
 const TOL={1:1,2:2,5:.5,6:.25,7:.1,10:5,11:10},mul=c=>c<10?10**c:c==10?.1:.01;
-const rc={seen:false,ok:0,tab:'learn',n:4,b:[2,2,1,10],sel:0,i:0,e:0,pause:false,q:null,h:0,of:false,w:0,tr:0,msg:'',won:false,ans:''};
+const rc={seen:false,ok:0,ch:0,tab:'intro',n:4,b:[2,2,1,10],sel:0,i:0,e:0,pause:false,q:null,h:0,of:false,w:0,tr:0,msg:'',won:false,ans:''};
 const oval=b=>{const m=b.length-2;return b.slice(0,m).reduce((a,x)=>a*10+x,0)*mul(b[m])};
 const fO=v=>{const k=v>=1e9?[1e9,' GΩ']:v>=1e6?[1e6,' MΩ']:v>=1e3?[1e3,' kΩ']:[1,' Ω'];return +(v/k[0]).toPrecision(4)+k[1]};
 // value to rings; null when it is out of range
@@ -556,15 +576,15 @@ const RL=[{b:[2,2,1,10],t:'A resistor is too small to print a number on, so ring
 const E12=[10,12,15,18,22,27,33,39,47,56,68,82],rnd=n=>Math.floor(Math.random()*n);
 function newQ(){const five=rc.ok>=4&&rnd(3)==0,n=five?5:4,old=rc.q?.v;let v;do{v=E12[rnd(12)]*10**rnd(five?4:5)}while(v==old);const b=toB(v,n,five?1:10),mk=rc.q?.k=='read'?'make':'read';
  Object.assign(rc,{q:{k:mk,v,b,n},n,b:mk=='read'?b:b.map((x,i)=>i==n-1?x:null),sel:0,h:0,of:false,w:0,tr:0,msg:'',won:false,ans:''})}
-function rcTab(t,keep){rc.tab=t;if(t=='learn'){rc.i=0;rc.e=0;rc.pause=matchMedia('(prefers-reduced-motion:reduce)').matches}if(t=='try'){rc.seen=true;rc.q=null;newQ();save()}if(t=='dec'&&!keep){rc.n=4;rc.b=[4,7,2,10];rc.sel=0;rc.msg=''}rcDraw()}
+function rcTab(t,keep){rc.tab=t;if(t=='intro'){inGo(rc.ch<IN.length?rc.ch:0);return}if(t=='learn'){rc.i=0;rc.e=0;rc.pause=matchMedia('(prefers-reduced-motion:reduce)').matches}if(t=='try'){rc.seen=true;rc.q=null;newQ();save()}if(t=='dec'&&!keep){rc.n=4;rc.b=[4,7,2,10];rc.sel=0;rc.msg=''}rcDraw()}
 function openRc(v){stopDemo();if(!rcOn)rcOn=true;document.querySelector('.g.main').hidden=$('real').hidden=true;$('rcv').hidden=false;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m=='rc'));
- if(v){rc.n=4;rc.b=toB(v,4,10);rc.sel=0;rc.msg='';rcTab('dec',true)}else rcTab(rc.seen?'try':'learn')}
+ rc.from=!!v;if(v){rc.n=4;rc.b=toB(v,4,10);rc.sel=0;rc.msg='';rcTab('dec',true)}else rcTab(rc.ch<IN.length?'intro':rc.seen?'try':'learn')}
 function closeRc(){if(!rcOn)return;rcOn=false;document.querySelector('.g.main').hidden=$('real').hidden=false;$('rcv').hidden=true;dirty=true}
-function rcTick(dt){if(rc.tab=='learn'&&!rc.pause&&rc.i<RL.length-1){rc.e+=dt;if(rc.e>RL[rc.i].t.split(' ').length*.36+2){rc.i++;rc.e=0;rcDraw()}}
+function rcTick(dt){if(rc.tab=='intro'){inTick(dt);return}if(rc.tab=='learn'&&!rc.pause&&rc.i<RL.length-1){rc.e+=dt;if(rc.e>RL[rc.i].t.split(' ').length*.36+2){rc.i++;rc.e=0;rcDraw()}}
  if(rc.tab=='try'&&!rc.won&&!rc.of){rc.w+=dt;if(rc.w>25){rc.of=true;rcDraw(true)}}}
 const canSet=()=>rc.tab=='dec'||(rc.tab=='try'&&rc.q.k=='make'&&!rc.won);
 const opts=(i,n)=>i==n-1?Object.keys(TOL).map(Number):i==n-2?[0,1,2,3,4,5,6,7,8,9,10,11]:[0,1,2,3,4,5,6,7,8,9].filter(c=>i||c);
-function rcDraw(soft){const L=rc.tab=='learn'?RL[rc.i]:null,b=L?L.b:rc.b,n=b.length,hl=L?L.h:canSet()?rc.sel:null,X=n==4?[170,222,274,390]:[158,203,248,293,396],told=rc.tab!='try'||rc.won||rc.h>=2;
+function rcDraw(soft){if(rc.tab=='intro'){inDraw();return}$('rsv').setAttribute('viewBox','0 0 600 170');$('rout').innerHTML=$('rctl').innerHTML='';const L=rc.tab=='learn'?RL[rc.i]:null,b=L?L.b:rc.b,n=b.length,hl=L?L.h:canSet()?rc.sel:null,X=n==4?[170,222,274,390]:[158,203,248,293,396],told=rc.tab!='try'||rc.won||rc.h>=2;
  $('rsv').innerHTML=`<path d="M10 85H590" stroke="#9aa3a8" stroke-width="9" stroke-linecap="round"/><ellipse cx="300" cy="150" rx="190" ry="8" fill="#12232e" opacity=".12"/><path d="M128 50Q128 32 150 32Q178 32 190 42H410Q422 32 450 32Q472 32 472 50V120Q472 138 450 138Q422 138 410 128H190Q178 138 150 138Q128 138 128 120Z" fill="#dcc08e" stroke="#a88a55" stroke-width="2"/><clipPath id="rb"><path d="M128 50Q128 32 150 32Q178 32 190 42H410Q422 32 450 32Q472 32 472 50V120Q472 138 450 138Q422 138 410 128H190Q178 138 150 138Q128 138 128 120Z"/></clipPath><g clip-path="url(#rb)">${b.map((c,i)=>`<g class="bn" data-b="${i}"><rect x="${X[i]}" y="20" width="28" height="130" fill="${c==null?'#ece0c6':CX[c]}" ${c==null?'stroke="#8a7446" stroke-width="2" stroke-dasharray="6 5"':'stroke="#0004"'}/></g>`).join('')}<path d="M130 52Q300 40 470 52" stroke="#fff" stroke-width="7" opacity=".3" fill="none"/></g>${hl!=null?`<path d="M${X[hl]+14} 28l-11 -17h22z" fill="#e07a2e"/>`:''}`;
  $('rsv').setAttribute('aria-label','Resistor with rings: '+b.map(c=>c==null?'not set':CN[c]).join(', '));
  const tag=canSet()?'button':'div';$('rrow').innerHTML=b.map((c,i)=>`<${tag} data-b="${i}" ${tag=='button'?`aria-pressed="${i==rc.sel}"`:''}><i style="background:${c==null?'repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)':CX[c]}"></i><span>${c==null?'Not set':CN[c]}<small>${role(i,n)}${told&&c!=null?': '+mean(c,i,n):''}</small></span></${tag}>`).join('');
@@ -573,11 +593,11 @@ function rcDraw(soft){const L=rc.tab=='learn'?RL[rc.i]:null,b=L?L.b:rc.b,n=b.len
  document.querySelectorAll('[data-r]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.r==rc.tab));
  const a=document.activeElement,fid=$('rcc').contains(a)?a.id||a.dataset.rc:null;let h='';
  if(L)h=`<h2>${L.end?'Your turn':'Watch first: reading the rings'}</h2><p style="min-height:4.5em">${L.t}</p><div class="row">${L.end?'<button class="pri" data-rc="try">Start</button><button data-rc="again">Watch again</button>':`<button data-rc="prev" ${rc.i?'':'disabled'}>Back</button><button data-rc="pause">${rc.pause?'Play':'Pause'}</button><button data-rc="next">Next</button><button data-rc="try">Skip, let me try</button>`}<span class="mut">${rc.i+1} of ${RL.length}</span></div>`;
- if(rc.tab=='dec'){const t=TOL[b[n-1]]/100,v=oval(b);h=`<h2>Decoder</h2><div class="big">${fO(v)} ±${TOL[b[n-1]]}%</div><p style="margin-top:8px">${work(b)}</p><p class="mut" style="margin-top:6px">Should measure ${fO(v*(1-t))} to ${fO(v*(1+t))}.</p><p style="margin-top:10px">Tap a ring, then pick its colour. Or type a value:</p><div class="row"><input id="rv" aria-label="Resistor value" placeholder="4.7k" value="${rc.ans.replace(/[^\w.Ω ]/g,'')}"><button data-rc="find">Show rings</button></div>${rc.msg?`<div class="box">${rc.msg}</div>`:''}<div class="row"><button data-rc="n4" aria-pressed="${n==4}">4 rings</button><button data-rc="n5" aria-pressed="${n==5}">5 rings</button></div><p class="mut" style="margin-top:10px">Faded red, brown and orange rings are easy to mix up. If in doubt, measure the resistor out of the circuit.</p>`}
+ if(rc.tab=='dec'){const t=TOL[b[n-1]]/100,v=oval(b);h=`${rc.from?'<button data-rc="back" style="margin-bottom:10px">Back to the board</button>':''}<h2>Decoder</h2><div class="big">${fO(v)} ±${TOL[b[n-1]]}%</div><p style="margin-top:8px">${work(b)}</p><p class="mut" style="margin-top:6px">Should measure ${fO(v*(1-t))} to ${fO(v*(1+t))}.</p><p style="margin-top:10px">Tap a ring, then pick its colour. Or type a value:</p><div class="row"><input id="rv" aria-label="Resistor value" placeholder="4.7k" value="${rc.ans.replace(/[^\w.Ω ]/g,'')}"><button data-rc="find">Show rings</button></div>${rc.msg?`<div class="box">${rc.msg}</div>`:''}<div class="row"><button data-rc="n4" aria-pressed="${n==4}">4 rings</button><button data-rc="n5" aria-pressed="${n==5}">5 rings</button></div><p class="mut" style="margin-top:10px">Faded red, brown and orange rings are easy to mix up. If in doubt, measure the resistor out of the circuit.</p>`}
  if(rc.tab=='try'){const q=rc.q;h=`<h2>${q.k=='read'?'What value is this?':'Set the rings for '+fO(q.v)}</h2>`+(rc.won?`<div class="box g1"><b>${rc.won=='shown'?'Here is how it works.':'Correct.'}</b> ${work(q.b)}</div><div class="row"><button class="pri" data-rc="new">Next one</button></div>`:
   `${q.k=='read'?`<div class="row"><input id="ra" aria-label="Your answer in ohms" placeholder="such as 330 or 1k" value="${rc.ans.replace(/[^\w.Ω ]/g,'')}" autocapitalize="off" autocomplete="off"><button class="pri" data-rc="check">Check</button></div>`:`<p>Tap a ring, then pick a colour. ${q.n==5?'This one has five rings, so three digits.':''}</p><div class="row"><button class="pri" data-rc="check">Check</button></div>`}${rc.msg?`<div class="box">${rc.msg}</div>`:''}${rc.h?`<div class="box"><p>${q.n==5?'Three digits, then the number of zeros.':'Two digits, then the number of zeros.'}</p>${rc.h>1?`<p>${q.k=='read'?'The chart under the resistor gives each colour its number.':'Each colour now shows its number. '+fO(q.v)+' is '+q.v+' Ω.'}</p>`:''}</div>`:''}${rc.of?`<div class="row">${rc.h<2?`<button data-rc="hint">${rc.h?'Show the colour chart':'Hint'}</button>`:'<button data-rc="show">Show me the answer</button>'}</div>`:'<p class="mut" style="margin-top:8px">Have a go. Hints are offered if you get stuck.</p>'}`)+`<p class="mut" style="margin-top:12px">${rc.ok} solved so far.</p>`}
  const old=$('ra')?.value;$('rcc').innerHTML=h;if(soft&&old&&$('ra'))$('ra').value=old;if(fid)($(fid)||$('rcc').querySelector(`[data-rc="${fid}"]`))?.focus()}
-function rcAct(a){const q=rc.q;rc.ans=($('ra')||$('rv'))?.value??'';
+function rcAct(a){if(a.startsWith('x')){inAct(a);return}if(a=='back'){go(mode);return}const q=rc.q;rc.ans=($('ra')||$('rv'))?.value??'';
  if(a=='try'){rcTab('try');return}if(a=='again'){rcTab('learn');return}if(a=='prev'){rc.i--;rc.e=0}if(a=='next'){rc.i++;rc.e=0}if(a=='pause')rc.pause=!rc.pause;
  if(a=='hint')rc.h++;if(a=='new')newQ();if(a=='show'){rc.won='shown';rc.b=q.b;rc.msg=''}
  if(a=='n4'||a=='n5'){const n=a=='n4'?4:5,v=oval(rc.b),b=toB(v,n,n==4?10:1);if(n!=rc.n&&b){rc.msg=Math.abs(oval(b)/v-1)>1e-6?`Four rings can only show two digits, so ${fO(v)} was rounded to ${fO(oval(b))}.`:'';rc.b=b;rc.n=n;rc.sel=0}}
@@ -589,9 +609,97 @@ function rcAct(a){const q=rc.q;rc.ans=($('ra')||$('rv'))?.value??'';
  rcDraw()}
 $('rcc').onclick=e=>{const b=e.target.closest('[data-rc]');if(b)rcAct(b.dataset.rc)};
 $('rcc').addEventListener('keydown',e=>{if(e.key=='Enter'&&/^r[av]$/.test(e.target.id))rcAct(e.target.id=='ra'?'check':'find')});
-$('rct').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;b.dataset.r=='back'?go(mode):rcTab(b.dataset.r)};
+$('rct').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rc.from=false;rcTab(b.dataset.r)};
 $('rcp').onclick=e=>{if(!canSet())return;const c=e.target.closest('[data-c]'),b=e.target.closest('[data-b]');if(c){rc.b=[...rc.b];rc.b[rc.sel]=+c.dataset.c;rc.msg='';const n=rc.b.findIndex((x,i)=>x==null&&i!=rc.sel);if(rc.tab=='try'&&n>=0)rc.sel=n}else if(b)rc.sel=+b.dataset.b;else return;rcDraw();$('rsw').querySelector(c?`[data-c="${c.dataset.c}"]`:'button')?.focus({preventScroll:true})};
-const state=()=>({app:'csLogic',version:1,mode,rc:{seen:rc.seen,ok:rc.ok},S:Object.fromEntries(Object.entries(S).map(([k,b])=>[k,{v:b.v,on:b.on,step:b.step,dem:!!b.dem,exp:b.exp,fixed:!!b.fixed,seen:b.seen,parts:b.parts.map(({k,a,b:z,v,c,on,n,rev,dead})=>({k,a,b:z,v,c,on,n,rev,dead:!!dead}))}]))});
+/* ---------- resistors: what they do ---------- */
+const E2=[100,150,200,300,470,510,680,1000,1500,2000,3000,4700,10000];
+const IN=[
+{n:'Slow the flow',k:'led',c:['r'],l:RV.filter(v=>v>=100&&v<=10000),
+ demo:[{p:{v:5,r:220},t:'A resistor holds back electric current. Here is the simplest loop: a 5 V supply, a resistor and an LED. The moving dashes are the current.'},
+  {p:{r:1000},t:'Raise the resistance and less current gets through, so the LED dims.'},
+  {p:{r:10000},t:'At 10,000 ohms only a trickle is left. The ohm, written Ω, is the unit of resistance.'},
+  {p:{r:220},t:'Think of squeezing a garden hose: the tap is the same, but less water flows. The current is the same everywhere in the loop, before and after the resistor.'}],
+ p:{v:5,r:100},goal:'Set the LED current between 4 and 6 mA.',ok:()=>{const i=inI();return i>=.004&&i<=.006},
+ bad:()=>inI()>.006?'Too much current is getting through.':'Too little current is getting through.',
+ h:['More ohms means less current. Move the slider and watch the current.','The LED keeps about 2 V, so the resistor has 3 V. Try something between 500 and 750 Ω.'],
+ y:'The LED keeps about 2 V and the resistor takes the other 3 V. Between 500 and 750 Ω, that 3 V pushes 4 to 6 mA. The resistor sets the current for the whole loop, whichever side of the LED it sits on.',b:{v:5,p:[w('T+5','a5'),r('c5','c10',560),led('d10','d11'),w('a11','T-11')]}},
+{n:'Ohm’s law',k:'loop',c:['v','r'],l:E2,
+ demo:[{p:{v:5,r:1000},t:'Voltage, current and resistance are tied together. 5 V across 1000 Ω gives 5 mA.'},
+  {p:{v:10,r:1000},t:'Double the voltage and the current doubles, to 10 mA.'},
+  {p:{v:10,r:2000},t:'Double the resistance and the current halves, back to 5 mA.'},
+  {p:{v:10,r:2000},t:'That is Ohm’s law: current = voltage ÷ resistance. Turn it around and resistance = voltage ÷ current. Use volts, amps and ohms, so 5 mA is 0.005 A.'}],
+ p:{v:6,r:1000},lock:['v'],hide:true,goal:'The supply is 6 V and the current meter is covered. Work out which resistor gives 20 mA, set it, then press Check.',ok:()=>rc.x.r==300,
+ bad:()=>`That would give ${fA(inI())}. ${inI()>.02?'You need more resistance.':'You need less resistance.'}`,
+ h:['Resistance = voltage ÷ current. Turn 20 mA into amps first.','20 mA is 0.020 A, so work out 6 ÷ 0.020.'],
+ y:'6 ÷ 0.020 = 300 Ω. The same sum picks a resistor for almost any job, once you know the voltage across it and the current you want.',b:{v:6,p:[w('T+5','a5'),r('c5','c10',330),w('a10','T-10')]}},
+{n:'Resistors get warm',k:'heat',c:['r'],l:RV.filter(v=>v>=47&&v<=2200),
+ demo:[{p:{v:5,r:1000},t:'Holding back current turns electrical energy into heat. 5 V across 1 kΩ makes only 25 mW, which you would never feel.'},
+  {p:{v:5,r:150},t:'Less resistance means more current and more heat. Heat = voltage × voltage ÷ resistance.'},
+  {p:{v:5,r:47},t:'The small ones in most kits are rated for a quarter of a watt, 250 mW. This one is over double that, so watch.'},
+  {p:{v:5,r:1000},t:'Bigger resistors can shed more heat. That is why you will see half-watt and one-watt sizes. The size of the body shows the power rating, not the resistance.'}],
+ p:{v:12,r:2200},goal:'The supply is now 12 V. Find the smallest resistance on the slider that stays within 250 mW.',ok:()=>rc.x.r==680,
+ bad:()=>inP()>.25?`That makes ${fP(inP())}, which is over the limit.`:`That is safe at ${fP(inP())}, but a smaller one would still fit.`,
+ h:['Heat = voltage × voltage ÷ resistance. You need 250 mW or less.','12 × 12 = 144, and 144 ÷ 0.25 = 576 Ω. Choose the next size up on the slider.'],
+ y:'144 ÷ 0.25 = 576 Ω. A 560 Ω part is just over the limit, so 680 Ω is the first safe size. For real builds, staying under about half the rating keeps parts cooler.',b:{v:12,p:[w('T+5','a5'),r('c5','c10',680),w('a10','T-10')]}},
+{n:'In a row: series',k:'ser',c:['r1','r2'],l:RV.filter(v=>v>=100&&v<=1000),
+ demo:[{p:{v:5,r1:220,r2:330},t:'Put two resistors one after the other and the current has to pass through both. The resistances add: 220 + 330 = 550 Ω.'},
+  {p:{v:5,r1:220,r2:1000},t:'The same current flows in each, but the bigger one takes the bigger share of the voltage.'}],
+ p:{v:5,r1:100,r2:100},goal:'You need 800 Ω, and nobody sells that as a common size. Make it from two in series.',ok:()=>inR()==800,
+ bad:()=>`That makes ${fR(inR())}. You need 800 Ω.`,h:['In series you simply add them.','Start with 470 Ω. What is left to reach 800?'],
+ y:'330 + 470 = 800 Ω. Resistors come in standard sizes, so combining two is a handy way to reach a value you do not have.',b:{v:5,p:[w('T+5','a5'),r('c5','c10',330),r('d10','d15',470),w('a15','T-15')]}},
+{n:'Side by side: parallel',k:'par',c:['r1','r2'],l:RV.filter(v=>v>=100&&v<=1000),
+ demo:[{p:{v:5,r1:1000,r2:1000},t:'Side by side, the current has two paths. Two 1 kΩ resistors in parallel act like one 500 Ω resistor.'},
+  {p:{v:5,r1:1000,r2:220},t:'The total is always less than the smallest one, because a second path can only let more through.'},
+  {p:{v:5,r1:1000,r2:220},t:'Both get the full supply voltage, and the smaller resistor carries more of the current. To find the total: multiply them, then divide by their sum.'}],
+ p:{v:5,r1:1000,r2:1000},goal:'Make 235 Ω from two in parallel.',ok:()=>Math.abs(inR()-235)<2,
+ bad:()=>`That makes ${Math.round(inR())} Ω. You need 235 Ω.`,h:['Two equal resistors in parallel give half of one.','What number is 235 half of?'],
+ y:'Two 470 Ω resistors side by side make 235 Ω. They also share the heat, so the pair can handle twice as much as one alone.',b:{v:5,p:[w('T+5','a5'),r('b5','b10',470),r('d5','d10',470),w('a10','T-10')]}},
+{n:'Sharing the voltage',k:'div',c:['r1','r2'],l:RV.filter(v=>v>=100&&v<=10000),
+ demo:[{p:{v:9,r1:1000,r2:1000},t:'Two resistors in series split the supply voltage. With equal ones, the point between them sits at half: 4.5 V from a 9 V supply.'},
+  {p:{v:9,r1:1000,r2:4700},t:'Make the lower one bigger and the middle point rises. This is a voltage divider.'},
+  {p:{v:9,r1:1000,r2:4700},t:'A volume knob or a light sensor works this way: one resistance changes, and the voltage in the middle follows. It is for signals. It is not a way to power a motor or a lamp.'}],
+ p:{v:9,r1:1000,r2:1000},goal:'Get about 3 V at the middle point from a 9 V supply. Anything from 2.8 to 3.2 V will do.',ok:()=>{const m=inMid();return m>=2.8&&m<=3.2},
+ bad:()=>`The middle is at ${fV(inMid())}. ${inMid()>3.2?'It needs to come down.':'It needs to go up.'}`,
+ h:['3 V is one third of 9 V, so the lower resistor should be one third of the total.','Make the upper one about twice the lower one, such as 680 Ω and 330 Ω.'],
+ y:'The middle voltage = supply × lower ÷ (upper + lower). When the upper resistor is about double the lower, a third of the voltage is left in the middle.',b:{v:9,p:[w('T+5','a5'),r('c5','c10',680),r('d10','d15',330),w('a15','T-15')]}}];
+Object.assign(rc,{c:0,ph:'demo',si:0,x:{},s:0,burn:false});
+const inR=()=>{const x=rc.x,k=IN[rc.c].k;return k=='ser'||k=='div'?x.r1+x.r2:k=='par'?x.r1*x.r2/(x.r1+x.r2):x.r},inI=()=>rc.burn?0:Math.max(0,rc.x.v-(IN[rc.c].k=='led'?2:0))/inR(),inP=()=>rc.x.v**2/inR(),inMid=()=>rc.x.v*rc.x.r2/inR();
+const covered=()=>rc.ph=='try'&&IN[rc.c].hide;
+function inGo(c){rc.tab='intro';rc.c=c;rc.ph='demo';rc.si=0;rc.pause=matchMedia('(prefers-reduced-motion:reduce)').matches;inScene()}
+function inScene(){rc.x={};for(let j=0;j<=rc.si;j++)Object.assign(rc.x,IN[rc.c].demo[j].p);rc.e=0;rc.s=0;rc.burn=false;rc.prev=null;inDraw()}
+function inTry(){const L=IN[rc.c];Object.assign(rc,{ph:'try',x:{...L.p},h:0,of:false,w:0,msg:'',s:0,burn:false});inDraw()}
+function inTick(dt){const L=IN[rc.c];if(rc.ph=='demo'&&!rc.pause){rc.e+=dt;if(rc.e>L.demo[rc.si].t.split(' ').length*.36+2.5){if(rc.si<L.demo.length-1){rc.si++;inScene()}else inTry();return}}
+ if(L.k=='heat'&&!rc.burn){const q=inP()/.25;rc.s=Math.max(0,rc.s+(q>1.02?(q-1)*.35:-1)*dt);if(rc.s>1){rc.burn=true;inPic()}}
+ if(rc.ph=='try'&&!rc.of){rc.w+=dt;if(rc.w>25){rc.of=true;inCard()}}}
+// a small resistor with its true rings
+function rz(x,y,v,o={}){const b=toB(v,4,10);return`<g transform="translate(${x} ${y}) rotate(${o.rot||0})"><rect x="-46" y="-15" width="92" height="30" rx="13" fill="${o.dead?'#4a3a33':'#dcc08e'}" stroke="#8a7446" stroke-width="1.5"/>${o.dead?'':b.map((c,i)=>`<rect x="${[-28,-13,2,24][i]}" y="-14" width="8" height="28" fill="${CX[c]}"/>`).join('')}${o.hot?`<ellipse rx="62" ry="34" fill="url(#ihot)" opacity="${o.hot}"/>`:''}</g>${o.dead?[-14,0,14].map(q=>`<circle class="puff" cx="${x+q}" cy="${y-12}" r="13" fill="#6b6f73"/>`).join(''):''}`}
+function inPic(){const x=rc.x,k=IN[rc.c].k,cv=covered(),i=inI(),X='#5b666d',wr=d=>`<path d="${d}" fill="none" stroke="${X}" stroke-width="5" stroke-linejoin="round"/>`,fl=(d,a)=>a>1e-5&&!cv?`<path class="flow" d="${d}" fill="none" stroke="#e07a2e" stroke-width="5" stroke-linecap="round" style="--d:${Math.max(.15,Math.min(4,.11/Math.sqrt(a*10))).toFixed(2)}s"/>`:'',tx=(a,b,t,m='middle',e='')=>`<text x="${a}" y="${b}" text-anchor="${m}" ${e}>${t}</text>`;let g='';
+ const sup=`<rect x="24" y="92" width="92" height="86" rx="10" fill="#12232e"/><rect x="24" y="92" width="92" height="86" rx="10" fill="none" stroke="#e07a2e" stroke-width="3"/>${tx(70,143,x.v+' V','middle','style="fill:#f5f6f4;font-size:26px;font-weight:700"')}${tx(88,84,'+')}${tx(88,202,'−')}`;
+ if(k=='led'||k=='loop'||k=='heat'){const d='M70 92V50H530V220H70V178';g=wr(d)+fl(d,i)+rz(300,50,x.r,{dead:rc.burn,hot:k=='heat'&&!rc.burn?Math.min(.9,inP()/.45).toFixed(2):0})+tx(300,104,rc.burn?'burned out':fR(x.r));
+  if(k=='led'){const q=Math.min(1,Math.sqrt(i/.02));g+=`<circle cx="530" cy="135" r="${24+34*q}" fill="url(#iled)" opacity="${q.toFixed(2)}"/><circle cx="530" cy="135" r="21" fill="#ff2a1f" fill-opacity="${.35+.65*q}" stroke="#7c1a14" stroke-width="2"/>${tx(490,142,'LED','end')}`}}
+ if(k=='ser'){const d='M70 92V50H530V220H70V178';g=wr(d)+fl(d,i)+rz(220,50,x.r1)+rz(410,50,x.r2)+tx(220,104,fR(x.r1))+tx(410,104,fR(x.r2))+tx(220,132,fV(i*x.r1))+tx(410,132,fV(i*x.r2))}
+ if(k=='par'){const a='M70 92V34H210V34H470V34H530V220H70V178',b='M210 34V118H470V34',c='M70 92V34H210',e='M470 34H530V220H70V178';g=wr(a)+wr(b)+fl(c,i)+fl(e,i)+fl('M210 34H470',x.v/x.r1)+fl('M210 34V118H470V34',x.v/x.r2)+rz(340,34,x.r1)+rz(340,118,x.r2)+tx(340,78,fR(x.r1)+', '+fA(x.v/x.r1))+tx(340,162,fR(x.r2)+', '+fA(x.v/x.r2))}
+ if(k=='div'){const d='M70 92V26H400V244H70V178';g=wr(d)+fl(d,i)+wr('M400 135H470')+rz(400,78,x.r1,{rot:90})+rz(400,192,x.r2,{rot:90})+tx(366,85,fR(x.r1),'end')+tx(366,199,fR(x.r2),'end')+`<circle cx="400" cy="135" r="7" fill="#e07a2e"/><rect x="466" y="108" width="122" height="54" rx="10" fill="#e07a2e"/>${tx(527,143,fV(inMid()),'middle','style="font-size:25px;font-weight:700"')}`}
+ $('rsv').setAttribute('viewBox','0 0 600 260');$('rsv').setAttribute('aria-label','Circuit: '+x.v+' volt supply with '+(x.r?fR(x.r):fR(x.r1)+' and '+fR(x.r2)));
+ $('rsv').innerHTML=`<defs><radialGradient id="ihot"><stop offset="0" stop-color="#ff3b00"/><stop offset="1" stop-color="#ff3b00" stop-opacity="0"/></radialGradient><radialGradient id="iled"><stop offset=".2" stop-color="#ff2a1f"/><stop offset="1" stop-color="#ff2a1f" stop-opacity="0"/></radialGradient></defs>${g}${sup}`;
+ const o=[];if(k!='led'&&k!='loop'&&k!='heat')o.push([k=='div'?'Middle point':'Total resistance',k=='div'?fV(inMid()):(inR()<1000?+inR().toFixed(1)+' Ω':+(inR()/1000).toFixed(2)+' kΩ')]);o.push([k=='par'?'Total current':'Current',cv?'?':fA(i)]);if(k=='heat')o.push(['Heat (limit 250 mW)',rc.burn?'burned out':fP(inP()),rc.burn||inP()>.25]);
+ $('rout').innerHTML=o.map(q=>`<div ${q[2]?'class="o"':''}><b>${q[1]}</b><small>${q[0]}</small></div>`).join('')}
+const LBL={v:'Supply',r:'Resistor',r1:'First resistor',r2:'Second resistor'},lab=c=>IN[rc.c].k=='div'&&c!='v'?(c=='r1'?'Upper resistor':'Lower resistor'):LBL[c],cval=c=>c=='v'?rc.x.v+' V':fR(rc.x[c]);
+function inCtl(){const L=IN[rc.c],off=rc.ph!='try'&&rc.ph!='done';$('rctl').innerHTML=L.c.map(c=>{const l=c=='v'?null:L.l;return`<label for="x${c}">${lab(c)}: <b id="t${c}">${cval(c)}</b><input type="range" id="x${c}" data-x="${c}" min="${l?0:1}" max="${l?l.length-1:12}" step="1" value="${l?Math.max(0,l.indexOf(rc.x[c])):rc.x.v}" ${off||(rc.ph=='try'&&L.lock?.includes(c))?'disabled':''}></label>`}).join('')}
+function inCard(){const L=IN[rc.c],last=rc.c==IN.length-1,a=document.activeElement,k=$('rcc').contains(a)&&a.dataset.rc;let h=`<label for="rch" class="mut">Resistors, part ${rc.c+1} of ${IN.length}</label><select id="rch" style="display:block">${IN.map((q,i)=>`<option value="${i}" ${i==rc.c?'selected':''}>${i<rc.ch?'✓ ':''}${q.n}</option>`).join('')}</select>`;
+ if(rc.ph=='demo')h+=`<h2>Watch first</h2><p style="min-height:6em">${L.demo[rc.si].t}</p><div class="row"><button data-rc="xprev" ${rc.si?'':'disabled'}>Back</button><button data-rc="xpause">${rc.pause?'Play':'Pause'}</button><button data-rc="xnext">Next</button><button data-rc="xtry">Skip, let me try</button><span class="mut">${rc.si+1} of ${L.demo.length}</span></div>`;
+ if(rc.ph=='try')h+=`<h2>Your turn</h2><p><b>${L.goal}</b></p>${rc.msg?`<div class="box">${rc.msg}</div>`:''}${rc.h?`<div class="box">${L.h.slice(0,rc.h).map(q=>`<p>${q}</p>`).join('')}</div>`:''}<div class="row"><button class="pri" data-rc="xcheck">Check</button>${rc.of?(rc.h<L.h.length?`<button data-rc="xhint">${rc.h?'Another hint':'Hint'}</button>`:''):''}<button data-rc="xdemo">Watch again</button></div>${rc.of?'':'<p class="mut" style="margin-top:8px">Have a go. Hints are offered if you get stuck.</p>'}`;
+ if(rc.ph=='done')h+=`<h2>That’s it</h2><div class="box g1">${L.y}</div>${last?'<p style="margin-top:10px"><b>What resistors do all day</b></p><ul id="jobs"><li>Limit current, as with your LED.</li><li>Divide a voltage, as you just did.</li><li>Hold a chip’s input at 0 or 1, as in the NAND lesson.</li></ul><p class="mut">They have no direction, so either way round is fine. To measure one, turn the power off and take it out of the circuit.</p>':''}<div class="row"><button class="pri" data-rc="${last?'xrings':'xgo'}">${last?'Next: read the rings':'Next: '+IN[rc.c+1].n}</button><button data-rc="xboard">Try it on the breadboard</button></div>`;
+ $('rcc').innerHTML=h;if(k)($('rcc').querySelector(`[data-rc="${k}"]`)||$('rcc').querySelector('.pri'))?.focus()}
+function inDraw(){$('rrow').innerHTML=$('rsw').innerHTML='';document.querySelectorAll('[data-r]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.r=='intro'));inPic();inCtl();inCard()}
+function inAct(a){const L=IN[rc.c];
+ if(a=='xprev'){rc.si--;inScene()}if(a=='xnext'){if(rc.si<L.demo.length-1){rc.si++;inScene()}else inTry()}if(a=='xpause'){rc.pause=!rc.pause;inCard()}
+ if(a=='xtry')inTry();if(a=='xdemo')inGo(rc.c);if(a=='xhint'){rc.h++;inCard()}if(a=='xgo')inGo(rc.c+1);if(a=='xrings')rcTab('learn');
+ if(a=='xcheck'){if(L.ok()){rc.ph='done';rc.ch=Math.max(rc.ch,rc.c+1);save();inDraw()}else{rc.of=true;rc.msg=L.bad();inCard()}}
+ if(a=='xboard'){go('free');push('loading the '+L.n+' circuit');B.parts=[];L.b.p.forEach(q=>add(q));B.v=L.b.v;B.on=true;sel=null;fail=null;trip=false;dirty=true;hint('Loaded into Free build. Undo brings back what was there.');$('sc').scrollIntoView({block:'center'})}}
+$('rctl').addEventListener('input',e=>{const c=e.target.dataset.x;if(!c)return;rc.x[c]=c=='v'?+e.target.value:IN[rc.c].l[+e.target.value];rc.s=0;rc.burn=false;$('t'+c).textContent=cval(c);e.target.setAttribute('aria-valuetext',cval(c));if(rc.msg){rc.msg='';inCard()}inPic()});
+$('rcc').addEventListener('change',e=>{if(e.target.id=='rch')inGo(+e.target.value)});
+const state=()=>({app:'csLogic',version:1,mode,rc:{seen:rc.seen,ok:rc.ok,ch:rc.ch},S:Object.fromEntries(Object.entries(S).map(([k,b])=>[k,{v:b.v,on:b.on,step:b.step,dem:!!b.dem,exp:b.exp,fixed:!!b.fixed,seen:b.seen,parts:b.parts.map(({k,a,b:z,v,c,on,n,rev,dead})=>({k,a,b:z,v,c,on,n,rev,dead:!!dead}))}]))});
 // a save may come from anywhere, so rebuild it from known-good values only
 function clean(d){if(!d||typeof d!='object'||!d.S||typeof d.S!='object')return null;
  const num=(x,lo,hi,df)=>typeof x=='number'&&isFinite(x)?Math.min(hi,Math.max(lo,x)):df,own=(o,k)=>typeof k=='string'&&Object.hasOwn(o,k),hole=h=>typeof h=='string'&&/^([TB][+-]|[a-j])([1-9]|[12]\d|30)$/.test(h),out={};
@@ -602,7 +710,7 @@ function clean(d){if(!d||typeof d!='object'||!d.S||typeof d.S!='object')return n
    if(p.k=='ic'){if(!Number.isInteger(p.n)||p.n<1||p.n>24)continue;q=ic(p.n,!!p.rev)}else{if(!hole(p.a)||!hole(p.b)||p.a==p.b)continue;q={k:p.k,a:p.a,b:p.b};if(p.k=='res')q.v=RV.includes(p.v)?p.v:220;if(p.k=='led')q.c=own(LC,p.c)?p.c:'red';if(p.k=='sw')q.on=!!p.on}
    if(holes(q).some(h=>busy.has(h)))continue;holes(q).forEach(h=>busy.add(h));add(q,b.parts).dead=!!p.dead}
   out[m]=b}
- return Object.keys(out).length?{mode:own(LES,d.mode)?d.mode:'l1',S:out,rc:{seen:d.rc?.seen===true,ok:Math.floor(num(d.rc?.ok,0,99999,0))}}:null}
+ return Object.keys(out).length?{mode:own(LES,d.mode)?d.mode:'l1',S:out,rc:{seen:d.rc?.seen===true,ok:Math.floor(num(d.rc?.ok,0,99999,0)),ch:Math.floor(num(d.rc?.ch,0,IN.length,0))}}:null}
 let kept=true;
 function save(){let ok=true;try{localStorage.setItem('cslogic1',JSON.stringify(state()))}catch{ok=false}if(ok!=kept){kept=ok;if(!ok)$('kst').textContent='This browser is blocking saved data, so your progress will be lost when you close this page. Download a file to keep it. Nothing is sent to us.'}}
 const say=t=>$('kmsg').textContent=t;
@@ -620,10 +728,18 @@ $('up').onclick=()=>$('fi').click();
 $('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>1e6){say('That file is too large to be a csLogic save.');return}try{offerRestore(await f.text())}catch{say('That file could not be read.')}};
 $('cc').onclick=async()=>{const t=JSON.stringify(state());$('cv').value=t;try{await navigator.clipboard.writeText(t);say('Save code copied.')}catch{$('cv').select();say('Your code is in the box. Select it and copy.')}};
 $('cr').onclick=()=>offerRestore($('cv').value);
-$('er').onclick=()=>ask('This erases every lesson and board saved in this browser. It cannot be undone.','Erase everything',()=>{try{localStorage.removeItem('cslogic1')}catch{}stopDemo();S={};rc.seen=false;rc.ok=0;go('l1');say('Progress erased.')});
+$('er').onclick=()=>ask('This erases every lesson and board saved in this browser. It cannot be undone.','Erase everything',()=>{try{localStorage.removeItem('cslogic1')}catch{}stopDemo();S={};rc.seen=false;rc.ok=0;rc.ch=0;go('l1');say('Progress erased.')});
 $('sv').onclick=()=>$('keep').scrollIntoView({behavior:'smooth',block:'start'});
 function start(d){let c=clean(d);if(!c){try{c=clean(JSON.parse(localStorage.getItem('cslogic1')))}catch{}}
  if(c){S=c.S;Object.assign(rc,c.rc);go(c.mode)}else go('l1');setInterval(tick,60);tick()}
 window.claude?.hot?.snapshot?.(state);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+/* ---------- installable app (hosted copy only) ---------- */
+{const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+if(alone){$('app').hidden=true;navigator.storage?.persist?.().catch(()=>{})}else $('ios').hidden=!ios;
+let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inb').hidden=false;$('how').hidden=true});
+$('inb').onclick=async()=>{if(!ask)return;const a=ask;ask=null;await a.prompt();const c=await a.userChoice;$('inb').hidden=true;if(c.outcome!='accepted')$('how').hidden=false};
+addEventListener('appinstalled',()=>{$('app').hidden=true});
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(g=>{const f=()=>g.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)f()})}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});$('upb').onclick=()=>{save();location.reload()}}}
 </script></body></html>

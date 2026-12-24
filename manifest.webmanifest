@@ -1,0 +1,55 @@
+{
+  "id": "./",
+  "name": "csLogic by csTechnologies",
+  "short_name": "csLogic",
+  "description": "Learn circuits on a virtual breadboard: watch a demo, build it yourself, burn out a few parts, then wire it for real.",
+  "lang": "en-CA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12232e",
+  "theme_color": "#12232e",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "brand/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "brand/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "brand/screen-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Light an LED on the breadboard"
+    },
+    {
+      "src": "brand/screen-phone.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "csLogic on a phone"
+    }
+  ]
+}

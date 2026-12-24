@@ -7,12 +7,12 @@ Learn circuits on a virtual breadboard, then build them on a real one.
 
 **[Open csLogic](https://cameronstevenstech-bc.github.io/cslogic/)**
 
-csLogic runs in a web browser, with nothing to install and no account. Each lesson plays a short live demo, clears the board, and lets you try it yourself. Hints are offered if you get stuck.
+csLogic runs in a web browser, with no account. You can also install it as an app and use it offline. Each lesson plays a short live demo, clears the board, and lets you try it yourself. Hints are offered if you get stuck.
 
 ## What's in it
 
 - **Three lessons:** light an LED, burn one out on purpose, and build a NAND gate
-- **Resistor colours:** a short tutorial, practice questions, and a decoder for 4-ring and 5-ring resistors
+- **Resistors:** six short parts on what they do, from limiting current to dividing a voltage, then a colour ring tutorial, practice questions and a decoder
 - **Overload lab:** six setups to predict and then power on, including an LED with no resistor and a dead short
 - **Free build:** wires, resistors, LEDs, diodes, switches, a 74HC00 NAND chip and a multimeter
 - **Build sheet:** a parts list, hole-by-hole wiring and expected meter readings for a real breadboard
@@ -27,7 +27,7 @@ This is an early prototype. Burnout is sped up so you can see it happen, and the
 
 ## Running it yourself
 
-Everything is in `index.html`. Download it and open it in a browser.
+Everything needed to run is in `index.html`. Download it and open it in a browser. The other files make it installable and let it work offline when it is hosted on a website.
 
 ## Licence
 
