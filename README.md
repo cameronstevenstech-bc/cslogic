@@ -1,12 +1,18 @@
-# csLogic
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
+  <img src="brand/logo.svg" alt="csLogic by csTechnologies" width="420">
+</picture>
 
 Learn circuits on a virtual breadboard, then build them on a real one.
+
+**[Open csLogic](https://cameronstevenstech-bc.github.io/cslogic/)**
 
 csLogic runs in a web browser, with nothing to install and no account. Each lesson plays a short live demo, clears the board, and lets you try it yourself. Hints are offered if you get stuck.
 
 ## What's in it
 
 - **Three lessons:** light an LED, burn one out on purpose, and build a NAND gate
+- **Resistor colours:** a short tutorial, practice questions, and a decoder for 4-ring and 5-ring resistors
 - **Overload lab:** six setups to predict and then power on, including an LED with no resistor and a dead short
 - **Free build:** wires, resistors, LEDs, diodes, switches, a 74HC00 NAND chip and a multimeter
 - **Build sheet:** a parts list, hole-by-hole wiring and expected meter readings for a real breadboard
@@ -23,6 +29,10 @@ This is an early prototype. Burnout is sped up so you can see it happen, and the
 
 Everything is in `index.html`. Download it and open it in a browser.
 
-The Barlow fonts are included under the SIL Open Font License 1.1.
+## Licence
 
-By csTechnologies, [cstevens.ca](https://www.cstevens.ca)
+[MIT](LICENSE). The Space Grotesk font is included under the [SIL Open Font License 1.1](licenses/SpaceGrotesk-OFL.txt).
+
+---
+
+A **cs**Technologies project. Happy to help, any time. [cstevens.ca](https://www.cstevens.ca)
