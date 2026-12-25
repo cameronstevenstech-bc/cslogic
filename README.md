@@ -38,3 +38,7 @@ Everything needed to run is in `index.html`. Download it and open it in a browse
 ---
 
 A **cs**Technologies project. Happy to help, any time. [cstevens.ca](https://www.cstevens.ca)
+
+## Editing
+
+Each language other than English has its own file in `lang/`, loaded only when chosen. After changing `index.html` or anything in `lang/`, run `python3 tools/stamp.py` so installed copies pick up the change.
