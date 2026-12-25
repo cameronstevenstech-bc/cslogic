@@ -254,14 +254,19 @@ const hp=h=>{const m=/^([TB][+-]|[a-j])(\d+)$/.exec(h);return{r:m[1],n:+m[2],x:3
 const net=h=>{const{r,n}=hp(h);return r.length>1?r:(r<'f'?'U':'L')+n};
 const RV=[10,22,47,100,150,220,330,390,470,560,680,1000,2200,4700,10000,47000,100000];
 const LC={red:{vf:2,rs:8,c:'#ff2a1f'},yellow:{vf:2.1,rs:8,c:'#ffc400'},green:{vf:2.2,rs:8,c:'#27d13c'},blue:{vf:3.1,rs:12,c:'#2f7bff'}};
-const KIND={wire:'Wire',res:'Resistor',led:'LED',diode:'Diode',sw:'Switch',ic:'74HC00 NAND'},PRE={wire:'W',res:'R',led:'LED',diode:'D',sw:'S',ic:'U'};
+const KIND={wire:'Wire',res:'Resistor',led:'LED',diode:'Diode',sw:'Switch',ic:'chip'},PRE={wire:'W',res:'R',led:'LED',diode:'D',sw:'S',ic:'U'};
 const fR=r=>r>=1000?r/1000+' kΩ':r+' Ω',fV=v=>(Math.abs(v)<.005?0:v).toFixed(2)+' V';
 const fA=a=>{a=Math.abs(a);return a>=1?a.toFixed(1)+' A':a>=1e-4?(a*1e3).toFixed(a<.01?1:0)+' mA':a>=1e-6?(a*1e6).toFixed(0)+' µA':'0 mA'};
 const fP=p=>p>=1?p.toFixed(1)+' W':(p*1e3).toFixed(p<.01?1:0)+' mW';
-const w=(a,b)=>({k:'wire',a,b}),r=(a,b,v)=>({k:'res',a,b,v}),led=(a,b,c='red')=>({k:'led',a,b,c}),sw=(a,b)=>({k:'sw',a,b,on:false}),ic=(n,rev=false)=>({k:'ic',n,rev}),dio=(a,b)=>({k:'diode',a,b});
+const w=(a,b)=>({k:'wire',a,b}),r=(a,b,v)=>({k:'res',a,b,v}),led=(a,b,c='red')=>({k:'led',a,b,c}),sw=(a,b,bz=false)=>({k:'sw',a,b,on:false,bz}),ic=(n,rev=false,t='00')=>({k:'ic',n,rev,t}),dio=(a,b)=>({k:'diode',a,b});
 const pins=p=>{const o={};for(let k=1;k<15;k++)o[k]=p.rev?(k<8?'e'+(p.n+7-k):'f'+(p.n+k-8)):(k<8?'f'+(p.n+k-1):'e'+(p.n+14-k));return o};
 const holes=p=>p.k=='ic'?Object.values(pins(p)):[p.a,p.b];
-const GATES=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]];
+const QUAD=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]];   // each gate: input pins, then the output pin
+const CHIPS={'00':{n:'NAND',g:QUAD,f:a=>a[0]&&a[1]?0:1,say:'Each output is 0 only when both of its inputs are 1.'},
+'04':{n:'NOT',g:[[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]],f:a=>a[0]?0:1,say:'Each output is the opposite of its input.'},
+'08':{n:'AND',g:QUAD,f:a=>a[0]&&a[1]?1:0,say:'Each output is 1 only when both of its inputs are 1.'},
+'32':{n:'OR',g:QUAD,f:a=>a[0]||a[1]?1:0,say:'Each output is 1 when either input, or both, is 1.'}};
+const cdef=p=>CHIPS[p.t]||CHIPS['00'],code=p=>'74HC'+(CHIPS[p.t]?p.t:'00');
 
 /* ---------- state ---------- */
 const LINK=[w('T-29','B-29'),w('T+30','B+30')];
@@ -278,6 +283,18 @@ const same=(a,b)=>net(a)==net(b);
 const pwr=n=>n=='T+'||B.parts.some(p=>p.k=='wire'&&((net(p.a)=='T+'&&net(p.b)==n)||(net(p.b)=='T+'&&net(p.a)==n)));
 const inputOK=k=>{const c=chip();if(!c)return false;const n=net(pins(c)[k]),o=(p)=>net(p.a)==n?V(p.b):net(p.b)==n?V(p.a):null;
  return of('sw').some(p=>o(p)>4)&&of('res').some(p=>p.v>=1000&&o(p)!==null&&o(p)<.5)};
+// is pin k held by a switch to − and a pull-up resistor to +
+const inputLow=k=>{const c=chip();if(!c)return false;const n=net(pins(c)[k]),o=p=>net(p.a)==n?p.b:net(p.b)==n?p.a:null;
+ return of('sw').some(p=>o(p)&&sol.fl.has(net(o(p)))&&V(o(p))<.5)&&of('res').some(p=>p.v>=1000&&o(p)&&V(o(p))>4)};
+// pin k drives an LED through a resistor, and the LED returns to −
+const outOK=k=>{const c=chip();if(!c)return false;const n=net(pins(c)[k]);return of('res').some(q=>{const far=net(q.a)==n?q.b:net(q.b)==n?q.a:null;return far&&of('led').some(l=>!l.dead&&same(l.a,far)&&!same(l.a,l.b)&&sol.fl.has(net(l.b))&&V(l.b)<.5)})};
+const joined=(a,b)=>!!chip()&&has([net(pins(chip())[a]),net(pins(chip())[b])]);
+const rows=(pre,two)=>(two?['00','01','10','11']:['0','1']).every(k=>B.seen[pre+k]!=null);
+const RAILS={g:'Link the rails: + to +, and − to −.',t:'Link the rails. Wire top − to bottom −, and top + to bottom +.',add:[BASE3[2],BASE3[3]],ok:()=>has(['T+','B+'])&&has(['T-','B-'])};
+const POWER={g:'Power the chip. Which two pins need it?',t:'Power the chip: + rail to a10 (pin 14), and j16 (pin 7) to the bottom − rail.',add:[BASE3[1],BASE3[4]],ok:()=>pv(14)-pv(7)>4};
+const place=t=>({g:`Place a chip across the gap and make it a 74HC${t}.`,t:`Choose Chip and tap f10. Tap the chip to check it says 74HC${t}.`,add:[ic(10,false,t)],ok:()=>chip()?.t==t});
+const INA={g:'Make input A on pin 1: it must be 1 when the switch is on, and 0 when off.',t:'A switch from the bottom + rail to j10 (pin 1), and 10 kΩ from i10 to the − rail.',add:[sw('j10','B+8'),r('i10','B-3',10000)],ok:()=>inputOK(1)};
+const INB={g:'Make input B on pin 2 the same way.',t:'A switch from the bottom + rail to j11 (pin 2), and 10 kΩ from i11 to the − rail.',add:[sw('j11','B+13'),r('i11','B-18',10000)],ok:()=>inputOK(2)};
 const LES={
 l1:{t:'Light an LED',steps:[
  {g:'Connect power and ground first. Link the top + rail to the bottom + rail, and top − to bottom −.',t:'Link the rails: one wire from top + (Vcc) to bottom +, and one from top − (ground) to bottom −.',add:LINK,ok:()=>goodLed(.002,.03)||has(['T+','B+'])&&has(['T-','B-'])},
@@ -300,7 +317,25 @@ l3:{t:'NAND gate',steps:[
  {g:'Make input B the same way, on pin 2.',t:'Input B: the same again for pin 2, using j11 and i11.',add:[sw('j11','B+13'),r('i11','B-18',10000)],ok:()=>inputOK(2)},
  {g:'Show the output. Pin 3 drives an LED through a 330 Ω resistor, then back to −.',t:'Show the output: 330 Ω from g12 (pin 3) to g20, an LED from h20 to h21, then j21 to the bottom − rail.',add:[r('g12','g20',330),led('h20','h21','green'),w('j21','B-21')],ok:()=>of('led').some(p=>I(p)>.002)&&[...of('res'),...of('led')].some(p=>[p.a,p.b].some(h=>same(h,pins(chip())[3])))},
  {g:'Flip the two switches and fill in all four rows.',t:'Tap the two switches to try all four combinations. The table fills in as you go.',tt:1,ok:()=>Object.keys(B.seen).length>=4}],
- done:()=>'The LED goes out only when A and B are both on. That is NAND: “not both”. Every other gate can be built from it.',tt:1,next:'free'},
+ done:()=>'The LED goes out only when A and B are both on. That is NAND: “not both”. Every other gate can be built from it.',tt:1,tbl:{in:[1,2],out:3,from:6},next:'not'},
+not:{t:'NOT gate',chip:'04',tbl:{in:[1],out:2,from:5},tt:1,steps:[RAILS,place('04'),POWER,INA,
+ {g:'Show the output of the first NOT gate on an LED. Check the pin: it is not where NAND had it.',t:'The output is pin 2. 330 Ω from g11 to g20, an LED from h20 to h21, then j21 to the bottom − rail.',add:[r('g11','g20',330),led('h20','h21','green'),w('j21','B-21')],ok:()=>outOK(2)},
+ {g:'Fill in the table. Guess both rows first.',t:'Tap the switch on and off.',tt:1,ok:()=>rows('',false)},
+ {g:'Trick: without moving the first LED, make a second LED that follows the switch.',t:'Two NOTs cancel. Wire h11 to h12 (pin 2 into pin 3), then drive a second LED from pin 4: 330 Ω from i13 to i23, LED h23 to h24, j24 to the − rail.',add:[w('h11','h12'),r('i13','i23',330),led('h23','h24','yellow'),w('j24','B-24')],ok:()=>joined(2,3)&&outOK(4)}],
+ done:()=>'The two LEDs always disagree. The second gate turns the opposite back into the original. Two NOTs make a buffer, used to give a weak signal fresh strength.',next:'andor'},
+andor:{t:'AND and OR',chip:'08',tbl:{in:[1,2],out:3,from:6,multi:[['08:','AND'],['32:','OR']]},tt:1,steps:[RAILS,place('08'),POWER,INA,INB,
+ {g:'Show the output on pin 3 with an LED.',t:'330 Ω from g12 (pin 3) to g20, an LED from h20 to h21, then j21 to the bottom − rail.',add:[r('g12','g20',330),led('h20','h21','green'),w('j21','B-21')],ok:()=>outOK(3)},
+ {g:'Predict the AND table, then fill it in.',t:'Try all four switch settings.',tt:1,ok:()=>rows('08:',true)},
+ {g:'Trick: turn this into an OR circuit without touching a single wire. Then fill in the OR column.',t:'Tap the chip and change it to 74HC32. The pins are arranged the same way. Try all four settings.',tt:1,ok:()=>rows('32:',true)}],
+ done:()=>'Same wiring, different behaviour. AND needs both inputs, OR needs either one. Compare the AND column with your NAND table: they are exact opposites.',next:'bounce'},
+bounce:{t:'Debounce',chip:'00',steps:[RAILS,
+ {g:'First see the problem. Add one bouncy button to column 10, then press it once.',t:'A button from j10 to the bottom − rail, and 10 kΩ from i10 to the bottom + rail. Tap the button and read the trace.',add:[sw('j10','B-9',true),r('i10','B+5',10000)],ok:()=>!!B.pressed&&of('sw').some(p=>p.bz)},
+ place('00'),POWER,
+ {g:'Add a second button, for Reset, on pin 5.',t:'A button from j14 to the bottom − rail, and 10 kΩ from i14 to the bottom + rail. In the part controls, set it to Bouncy.',add:[sw('j14','B-13',true),r('i14','B+19',10000)],ok:()=>inputLow(5)},
+ {g:'Make two NAND gates hold each other: each output feeds one input of the other.',t:'Wire h12 to h13 (pin 3 to pin 4), and i15 to i11 (pin 6 back to pin 2).',add:[w('h12','h13'),w('i15','i11')],ok:()=>joined(3,4)&&joined(6,2)},
+ {g:'Show the first gate’s output, pin 3, on an LED.',t:'330 Ω from g12 to g20, an LED from h20 to h21, then j21 to the bottom − rail.',add:[r('g12','g20',330),led('h20','h21','green'),w('j21','B-21')],ok:()=>outOK(3)},
+ {g:'Now prove it. Get the output to change exactly once while the contacts bounce.',t:'Tap one button twice (press and release), then tap the other. Watch the green line.',ok:()=>!!B.steady&&joined(3,4)&&joined(6,2)}],
+ done:()=>'The contacts still bounce, but the output changes once. The first touch flips the pair, and they hold that answer until the other button is pressed. This is called an SR latch, and it is also how one bit of memory works.',next:'free'},
 lab:{t:'Overload lab'},free:{t:'Free build',start:[...LINK,...L1]}};
 const chipLab=(rev)=>[ic(10,rev),w('T+10','a10'),w('T-29','B-29'),w('j16','B-16'),w('j10','B-10'),w('j11','B-11')];
 const EXP=[
@@ -325,12 +360,38 @@ l2:[
  [['Resistance = (supply − LED voltage) ÷ current. Here the supply is 12 V, the LED keeps about 2 V, and 20 mA is 0.020 A.','(12 − 2) ÷ 0.020 = 500 Ω. Resistors come in standard sizes, so go up to the next one: 560 Ω.'],'Rounding up gives slightly less current, which is safe. Rounding down gives more. This is Ohm’s law, V = I × R, rearranged to find R.']],
 l3:[
  [['Two wires. Put them at the far right, out of the way of the chip.','Join like to like. A wire from + to − is a dead short and will blow the fuse.'],'The four rails are separate strips of metal. Forgetting to link them is one of the most common reasons a real build does nothing.'],
- [['Choose NAND, then tap a hole in row f. That is where pin 1 goes, and the chip covers seven columns to the right of it.'],'The gap down the middle exists for chips. It separates the top strips from the bottom ones, so pins facing each other are not joined. With the notch to the left, pin 1 is bottom left and the numbers run anticlockwise.'],
+ [['Choose Chip, then tap a hole in row f. That is where pin 1 goes, and the chip covers seven columns to the right of it.'],'The gap down the middle exists for chips. It separates the top strips from the bottom ones, so pins facing each other are not joined. With the notch to the left, pin 1 is bottom left and the numbers run anticlockwise.'],
  [['The pin numbers are printed on the chip. Any free hole in the same column, on the same side of the gap, connects to that pin.'],'Chips need their own power, on top of the signals. Circuit diagrams often leave these two connections out, but nothing works without them.'],
  [['Two parts, and both touch the pin 1 column. The switch goes to the bottom + rail and the resistor to the bottom − rail.','New resistors start at 220 Ω. Select it and change the value to 10 kΩ.'],'An open switch connects to nothing, which is not the same as 0. A chip input left like that drifts and flips at random. The resistor gently pulls it to 0, and 10 kΩ is high enough that very little current is wasted when the switch is closed.'],
  [['Same pattern, one column over. Remember to change the resistor to 10 kΩ.'],'Each input needs its own pull-down resistor. Sharing one would tie A and B together, so they could never differ.'],
  [['It is the same loop as your first LED, except that pin 3 takes the place of the + rail.','If everything is placed and it is dark, check that at least one switch is off.'],'The output pin acts like a small power source: about 5 V for 1 and 0 V for 0. It can only supply a few milliamps comfortably, so the LED needs its resistor here too.'],
  [['Tap a switch on the board to flip it.','The four combinations are off-off, on-off, off-on and on-on.'],'NAND means “not AND”. AND gives 1 only when both inputs are 1, and NAND gives the opposite. A table of every input combination is called a truth table, and it describes a gate completely.']],
+not:[
+ [['Join like to like, at the far right.'],'The bottom rails have no power until you link them.'],
+ [['Choose Chip, tap f10, then tap the chip to pick from the list.'],'Many 74HC chips share the same shape and power pins. Only the printed number tells them apart, so read it before you plug one in.'],
+ [['Pin 14 and pin 7, the same as the NAND chip.'],'On most 14-pin 74HC chips, + is pin 14 and − is pin 7.'],
+ [['A switch to + and a resistor to −, both touching column 10.'],'The resistor holds the input at 0 while the switch is open.'],
+ [['On a 74HC04 the first gate has one input, pin 1, and its output is the very next pin.'],'A NOT gate has one input, so six of them fit on one chip.'],
+ [['Tap the switch and watch the LED.'],'NOT gives the opposite. It is also called an inverter.'],
+ [['Where could the output of gate 1 go, other than the LED?','Pin 3 is the input of the second gate, and pin 4 is its output.'],'An output can feed another gate’s input. Every digital circuit is built that way.']],
+andor:[
+ [['Join like to like.'],'Rails first, every time.'],
+ [['Choose Chip, tap f10, then pick 74HC08 from the list.'],'The 74HC08 holds four AND gates.'],
+ [['Pin 14 to +, pin 7 to −.'],'Chips need their own power.'],
+ [['Switch to +, 10 kΩ to −, on column 10.'],'The resistor gives an open input a definite 0.'],
+ [['The same again on column 11.'],'Each input needs its own resistor.'],
+ [['Pin 3 is column 12. Turn both switches on to test the LED.'],'With AND, the LED stays dark until both inputs are 1, so test it with both on.'],
+ [['Four rows: off-off, on-off, off-on, on-on.'],'AND is 1 only when both inputs are 1.'],
+ [['Nothing on the breadboard has to move.','Tap the chip itself and look at the list.'],'OR is 1 when either input is 1. Matching pinouts let you swap one chip for another, with the power off on a real board.']],
+bounce:[
+ [['Join like to like.'],'Rails first, every time.'],
+ [['This button pulls the strip to 0 when pressed. What holds it at 1 the rest of the time?','Add the button and the resistor, then tap the button.'],'Metal contacts hit, spring apart and hit again before they settle. You feel one click, but a chip is fast enough to see every bounce, so a counter might count one press several times.'],
+ [['Choose Chip, tap f10. It should say 74HC00.'],'The button on column 10 is now connected to pin 1.'],
+ [['Pin 14 to +, pin 7 to −.'],'Chips need their own power.'],
+ [['Pin 5 is in column 14. Build it like the first button.'],'This pair of inputs is at 1 when resting and 0 when pressed. That is called active low.'],
+ [['Gate 1 uses pins 1, 2 and 3. Gate 2 uses pins 4, 5 and 6.','Pin 3 goes to pin 4, and pin 6 goes to pin 2.'],'Each gate now remembers what the other decided. Feeding outputs back into inputs is how circuits get memory.'],
+ [['Same loop as before, from pin 3.'],'The LED shows which button was pressed last.'],
+ [['Press and release one button, then press the other.','If the output never moves, press whichever button you did not press last.'],'The latch acts on the first touch. Later bounces tell it what it already knows, so nothing changes.']],
 lab:[
  [['An LED keeps about 2 V. Something has to take up the other 3 V. What else is in the loop?'],'Only the tiny resistance inside the LED and the wires is left to limit the current, so hundreds of milliamps rush through a 20 mA part.'],
  [['Heat in watts = voltage × voltage ÷ resistance. Try 5 × 5 ÷ 22.'],'5 × 5 ÷ 22 is about 1.1 W, over four times what a quarter-watt resistor can shed. Resistors protect other parts, but they have limits of their own.'],
@@ -343,7 +404,7 @@ const ABOUT={wire:()=>['A wire joins two strips so they sit at the same voltage.
  led:p=>['An LED lights when current flows from its long leg (+) to its short leg (−). It keeps a nearly fixed voltage, about '+LC[p.c].vf.toFixed(1)+' V for '+p.c+', so something else must limit the current.',`At ${B.v.toFixed(1)} V, `+(B.v>LC[p.c].vf?`aim for at least (${B.v.toFixed(1)} − ${LC[p.c].vf.toFixed(1)}) ÷ 0.020 = ${Math.round((B.v-LC[p.c].vf)/.02)} Ω in series.`:'the supply is too low to light it properly.')],
  diode:()=>['A diode is a one-way valve for current. It conducts from the plain end to the striped end and keeps about 0.7 V while it does. It is often used to protect a circuit from a battery put in backwards.'],
  sw:p=>['A switch makes or breaks the loop. '+(p.on?'It is on now, so it acts like a wire.':'It is off now, so no current passes and the full voltage can appear across it.')],
- ic:()=>['The 74HC00 holds four separate NAND gates. Each output is 0 only when both of its inputs are 1.','It needs 2 to 6 V between pin 14 (+) and pin 7 (−). Every input in use must be driven to + or −, never left loose.']};
+ ic:p=>[`The ${code(p)} holds ${cdef(p).g.length==6?'six':'four'} separate ${cdef(p).n} gates. ${cdef(p).say}`,'It needs 2 to 6 V between pin 14 (+) and pin 7 (−). Every input in use must be driven to + or −, never left loose.']};
 const whyOf=x=>/burned out/.test(x)?'A burned part acts like a gap in the loop. Fix the cause before you replace it.':/same strip/.test(x)?'The metal under a strip is an easier path than the part, so current goes around it. Move one leg to another column.':/backwards/.test(x)?'LEDs and diodes conduct one way only. Select it and choose Flip.':/not connected/.test(x)?'Tie it to + for 1 or − for 0, or use a switch with a 10 kΩ resistor to −.':/250 mW/.test(x)?'Extra heat builds up until the resistor fails. A higher resistance or a lower voltage reduces it.':/20 mA|200 mA/.test(x)?'More series resistance, or a lower supply voltage, brings the current down.':/its 6 V/.test(x)?'Turn the supply down to 5 V. A resistor is not the fix for this one.':/25 mA/.test(x)?'Raise the resistor between the output pin and whatever it drives.':/Reverse/.test(x)?'Select the chip and choose Flip.':'';
 // look at the board and name the first thing that would stop it working
 function diag(){const st=LES[mode].steps?.[B.step],strip=n=>allH.filter(h=>net(h)==n);
@@ -363,6 +424,7 @@ function diag(){const st=LES[mode].steps?.[B.step],strip=n=>allH.filter(h=>net(h
  const lone=(p,h)=>{const n=net(h);return n!='T+'&&n!='T-'&&!B.parts.some(o=>o!==p&&holes(o).some(x=>net(x)==n))},close=!st||(mode=='l1'&&B.step==4)||(mode=='l3'&&B.step==5);
  for(const p of B.parts){if(p.k=='ic'||p.k=='wire'&&[p.a,p.b].every(h=>net(h).length>1))continue;for(const h of[p.a,p.b]){const n=net(h);if(!lone(p,h)||!(close||(lone(p,p.a)&&lone(p,p.b))))continue;
   return n[0]=='B'?{t:`${p.name} goes to the ${nice(h)}, but that rail is not linked to the top one, so it has no power.`,h:strip(n)}:{t:`One end of ${p.name} is alone in ${nn(n)}. Nothing else is in that strip, so the loop stops there.`,h:strip(n)}}}
+ if(mode=='bounce'&&of('sw').length>1&&of('sw').every(p=>p.on))return{t:'Both buttons are held down, so neither can flip the latch. Tap one to release it.'};
  const c=chip();if(c&&!c.pow&&(!st||B.step>2||(B.step==2&&B.tr>1)))return{t:`${c.name} has no power. Pin 14 needs +, and pin 7 needs −.`,h:[pins(c)[14],pins(c)[7]]};
  if(!st){const fl=c&&c.pow&&used(c).find(k=>c.fl.includes(k));if(fl)return{t:`${c.name} pin ${fl} is not connected to anything, so it flips at random.`,h:[pins(c)[fl]]};
   const dark=of('led').find(p=>I(p)<1e-4);if(dark){const s=of('sw').find(p=>!p.on);return{t:c?`${dark.name} is dark. The gate output driving it may simply be 0. Check with the multimeter.`:s?`${dark.name} is dark, and ${s.name} is off. Tap the switch.`:`${dark.name} is dark. There is a gap between + and − somewhere. Follow the loop with the multimeter and find where the voltage disappears.`,h:s&&!c?[s.a,s.b]:[dark.a,dark.b]}}}
@@ -380,7 +442,7 @@ const helpB=()=>{const H=hints();if(!H||!ready())return'';const n=B.h||0,m=lv();
 const offer=()=>`<p class="mut" style="margin-top:8px">${!ready()?(mode=='lab'?'Make your guess, then power on. Hints and the explanation come after.':'Have a go. Hints are offered if you get stuck.'):B.h?'':B.tr?'Not quite yet. Try again, or take a hint.':'Stuck? Take a hint.'}</p>`;
 
 /* ---------- live demo: scenes play on their own board, never on the user's ---------- */
-let demo=null;const setv=v=>()=>{B.v=v},pickN=n=>()=>{sel=B.parts.find(p=>p.name==n)?.id??null},val=(n,v)=>()=>{const p=B.parts.find(p=>p.name==n);p.v=v;sel=p.id},flip=n=>()=>{const p=B.parts.find(p=>p.name==n);p.on=!p.on};
+let demo=null;const setv=v=>()=>{B.v=v},pickN=n=>()=>{sel=B.parts.find(p=>p.name==n)?.id??null},val=(n,v)=>()=>{const p=B.parts.find(p=>p.name==n);p.v=v;sel=p.id},flip=n=>()=>throwSw(B.parts.find(p=>p.name==n));
 const DEMO={
 l1:[{t:'This is a breadboard. Parts push into the holes, and metal clips underneath join them. No soldering.',spot:'sc'},
  {t:'These long lines are the rails. The red + rail carries the supply, and the blue − rail takes the current back.',hl:['T+','T-']},
@@ -408,6 +470,21 @@ l3:[{t:'Connect power and ground first. The top and bottom rails are not joined 
  {t:'Both switches are off and the LED is on. Turn on A alone, and it stays lit.',f:flip('S1'),at:'j9',look:14},
  {t:'Your turn. The board is clear. Build it, then find out which switch settings turn the LED off.',end:1}]};
 const TOOL_OF=p=>document.querySelector(`[data-t=${p.k}]`);
+const toOut=(t,p)=>[{t:'Rails first, then the '+t+' chip, with + on pin 14 and − on pin 7.',ps:[BASE3[2],BASE3[3],ic(10,false,p),BASE3[1],BASE3[4]]}];
+DEMO.not=[...toOut('NOT','04'),
+ {t:'One input, on pin 1: a switch to + and a resistor to −.',ps:[sw('j10','B+8'),r('i10','B-3',10000)]},
+ {t:'The output is pin 2. The switch is off, yet the LED is lit.',ps:[r('g11','g20',330),led('h20','h21','green'),w('j21','B-21')]},
+ {t:'Switch on, and the LED goes out. Out is always the opposite of in.',f:flip('S1'),at:'j9',look:14},
+ {t:'Your turn. Build it, then try the trick at the end.',end:1}];
+DEMO.andor=[...toOut('AND','08'),
+ {t:'Two inputs, on pins 1 and 2.',ps:[sw('j10','B+8'),r('i10','B-3',10000),sw('j11','B+13'),r('i11','B-18',10000)]},
+ {t:'The output is pin 3. With both switches off, the LED is dark.',ps:[r('g12','g20',330),led('h20','h21','green'),w('j21','B-21')]},
+ {t:'One switch on: still dark.',f:flip('S1'),at:'j9',look:14},
+ {t:'Both on: the LED lights. AND needs both.',f:flip('S2'),at:'j11',look:14},
+ {t:'Your turn. There is a swap trick at the end.',end:1}];
+DEMO.bounce=[{t:'A real button does not close cleanly. The contacts bounce. Here is one with a resistor holding its strip at 1.',ps:[BASE3[2],BASE3[3],sw('j10','B-9',true),r('i10','B+5',10000)]},
+ {t:'One press. Read the trace: the contact changed several times.',f:flip('S1'),at:'j9',look:14},
+ {t:'The fix needs no new parts beyond a NAND chip and a second button. Your turn: build it and tame the bounce.',end:1}];
 const spot=e=>{document.querySelectorAll('.spot').forEach(x=>x.classList.remove('spot'));if(e){e.classList.add('spot');e.scrollIntoView({block:'nearest',behavior:'smooth'})}};
 const hand=(h,look)=>{const g=$('hand');if(!h){g.setAttribute('visibility','hidden');return}const q=hp(h);g.setAttribute('visibility','visible');g.style.transform=`translate(${q.x}px,${q.y}px)`;const e=$('sc');if(e.scrollWidth>e.clientWidth)e.scrollTo({left:(look?30+look*P:q.x)*e.scrollWidth/W-e.clientWidth/2,behavior:'smooth'})};
 function scene(i){const D=DEMO[mode];hand(null);first=null;sel=null;fail=null;trip=false;B=fresh();
@@ -436,10 +513,10 @@ function solve(){
   if(p.k=='res')R.push([net(p.a),net(p.b),1/p.v]);
   if(p.k=='sw'&&p.on)R.push([net(p.a),net(p.b),50]);
   if(p.k=='led'||p.k=='diode')D.push({p,a:net(p.a),k:net(p.b),m:dm(p),v:0});
-  if(p.k=='ic'){const q=pins(p);D.push({p,a:net(q[7]),k:net(q[14]),m:dm(p),v:0});chips.push({p,q});p.out??=[1,1,1,1];p.rnd??={};p.pow=false}}
+  if(p.k=='ic'){const q=pins(p);D.push({p,a:net(q[7]),k:net(q[14]),m:dm(p),v:0});chips.push({p,q});if(p.out?.length!=cdef(p).g.length)p.out=cdef(p).g.map(()=>1);p.rnd??={};p.pow=false}}
  // which nets have a conducting path to the supply
  const link={},go=(a,b)=>{(link[a]??=[]).push(b);(link[b]??=[]).push(a)};R.forEach(e=>go(e[0],e[1]));D.forEach(d=>go(d.a,d.k));
- for(const{p,q}of chips)for(const g of GATES)go(net(q[g[2]]),net(q[7]));
+ for(const{p,q}of chips)for(const g of cdef(p).g)go(net(q[g.at(-1)]),net(q[7]));
  const seen=new Set(['T+','T-']),st=[...seen];while(st.length)for(const n of link[st.pop()]||[])if(!seen.has(n)){seen.add(n);st.push(n)}
  let v,osc=false;const at=n=>n=='T-'?0:v[ix[n]]||0;
  const run=()=>{const N0=Object.keys(ix).length,N=N0+D.length;
@@ -448,7 +525,7 @@ function solve(){
    for(let i=0;i<N;i++)A[i][i]+=1e-9;
    if(live){G(ix['T+'],-1,5);b[ix['T+']]+=B.v*5}
    for(const e of R)G(id(e[0]),id(e[1]),e[2]);
-   for(const{p,q}of chips)if(p.pow)GATES.forEach((g,n)=>G(id(net(q[g[2]])),id(net(q[p.out[n]?14:7])),.02));
+   for(const{p,q}of chips)if(p.pow)cdef(p).g.forEach((g,n)=>G(id(net(q[g.at(-1)])),id(net(q[p.out[n]?14:7])),.02));
    D.forEach((d,n)=>{const m=N0+n,{vt,rs,is}=d.m,e=Math.exp(Math.min(d.v/vt,200)),g=is*e/vt+1e-12,c=is*(e-1)-g*d.v;G(id(d.a),m,1/rs);G(m,id(d.k),g);C(m,id(d.k),c)});
    v=gauss(A,b);let ok=true;
    D.forEach((d,n)=>{let x=v[N0+n]-at(d.k);const{vt,is}=d.m,vc=vt*Math.log(vt/(1.414*is));
@@ -459,13 +536,13 @@ function solve(){
  for(let t=0;;t++){run();let ch=false;
   for(const{p,q}of chips){const g0=at(net(q[7])),vc=at(net(q[14]))-g0,on=vc>1.9;if(on!=p.pow&&t<30){p.pow=on;ch=true;break}
    p.fl=[];if(!on)continue;const rd=k=>{const n=net(q[k]);if(!seen.has(n)){p.fl.push(k);return p.rnd[k]??0}return at(n)-g0>vc/2?1:0};
-   for(let g=0;g<4&&!ch;g++){const x=rd(GATES[g][0]),y=rd(GATES[g][1]),o=x&&y?0:1;if(o!=p.out[g]){p.out[g]=o;ch=true}}if(ch)break}
+   const G2=cdef(p).g;for(let g=0;g<G2.length&&!ch;g++){const o=cdef(p).f(G2[g].slice(0,-1).map(rd));if(o!=p.out[g]){p.out[g]=o;ch=true}}if(ch)break}
   if(!ch)break;if(t>40){osc=true;break}}
  const o={v:{'T-':0},i:{},is:0,fl:seen,osc};for(const n in ix)o.v[n]=v[ix[n]];
  for(const p of B.parts){if(p.dead)continue;if(p.k=='ic')continue;if(p.a==null)continue;const d=o.v[net(p.a)]-o.v[net(p.b)];
   if(p.k=='wire'||(p.k=='sw'&&p.on))o.i[p.id]=d*50;if(p.k=='res')o.i[p.id]=d/p.v}
  for(const d of D)if(d.p.k!='ic')o.i[d.p.id]=d.i;else d.p.rv=d.i;
- for(const{p,q}of chips){p.io=GATES.map((g,n)=>p.pow?(o.v[net(q[p.out[n]?14:7])]-o.v[net(q[g[2]])])*.02:0);p.vc=o.v[net(q[14])]-o.v[net(q[7])]}
+ for(const{p,q}of chips){p.io=cdef(p).g.map((g,n)=>p.pow?(o.v[net(q[p.out[n]?14:7])]-o.v[net(q[g.at(-1)])])*.02:0);p.vc=o.v[net(q[14])]-o.v[net(q[7])]}
  o.is=live?(B.v-o.v['T+'])*5:0;sol=o}
 
 /* ---------- ratings and damage ---------- */
@@ -489,7 +566,7 @@ function tick(){const now=performance.now(),dt=Math.min(.12,(now-last)/1000);las
   if(p.s>=1){p.dead=true;p.boom=now;fail={id:p.id,h:p.name+' burned out',t:l.txt,a:advise(p)};dirty=true;break}}
  if(sol.is>2&&!trip&&!dirty){tripS+=dt;if(tripS>.5){trip=true;fail={h:'The supply fuse blew',t:`${fA(sol.is)} was flowing. This supply has a 2 A fuse.`,a:'Look for a path from + to − with nothing to limit the current, then reset the fuse.'};dirty=true}}else if(!trip)tripS=0;
  if(dirty)refresh()}
-const used=p=>{const q=pins(p),bus=k=>B.parts.some(o=>o!==p&&holes(o).some(h=>same(h,q[k])));return GATES.filter(g=>g.some(bus)).flatMap(g=>g.slice(0,2))};
+const used=p=>{const q=pins(p),bus=k=>B.parts.some(o=>o!==p&&holes(o).some(h=>same(h,q[k])));return cdef(p).g.filter(g=>g.some(bus)).flatMap(g=>g.slice(0,-1))};
 function warnings(){const o=[];for(const p of B.parts){if(p.dead){o.push(`${p.name} is burned out and no longer conducts.`);continue}
   if(p.k!='ic'&&same(p.a,p.b))o.push(`Both ends of ${p.name} are in the same strip, so the board bypasses it.`);
   const l=load(p);if(p.k!='wire'&&l.u>1.005)o.push(`${p.name} is over its rating. ${p.k=='led'?fA(I(p))+' through a 20 mA part.':p.k=='res'?fP(I(p)*(V(p.a)-V(p.b)))+' in a 250 mW part.':p.k=='ic'?l.lab+'.':fA(I(p))+' through a 200 mA part.'}`);
@@ -516,12 +593,12 @@ function draw2(p){const a=hp(p.a),b=hp(p.b),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(d
  const f=run&&p.k!='wire'?'':'';
  const fl=run?`<path class="flow" d="${i>0?d:rev(p,d,a,b)}" stroke="#fff" stroke-width="3" stroke-linecap="round" style="--d:${Math.max(.18,Math.min(2.4,.11/Math.sqrt(Math.abs(i)*10))).toFixed(2)}s"/>`:'';
  const l=load(p),tag=p.k=='led'&&(p.dead||run)?`<g transform="translate(${mx} ${my+up-(up?34:28)})"><rect x="-27" y="-12" width="54" height="18" rx="9" fill="${p.dead||l.u>1?'#c8201f':'#12232e'}"/><text y="2" text-anchor="middle" style="fill:#fff">${p.dead?'burned':fA(i)}</text></g>`:'';
- const lb=p.k=='wire'||p.k=='led'?'':`<text x="${mx-dy/L*20}" y="${my+(Math.abs(dy)<9?-12:4)}" text-anchor="middle">${p.k=='res'?fR(p.v):p.name}</text>`;
+ const lb=p.k=='wire'||p.k=='led'?'':`<text x="${mx-dy/L*20}" y="${my+(Math.abs(dy)<9?-12:4)}" text-anchor="middle">${p.k=='res'?fR(p.v):p.name+(p.bz?' ~':'')}</text>`;
  return wrap(p,`${sel==p.id?`<path d="${d}" stroke="#ffb400" stroke-width="16" opacity=".75"/>`:''}${s}${p.k=='wire'||p.k=='led'?fl:''}<circle id="h${p.id}" cx="${mx}" cy="${my+up}" r="26" fill="url(#hot)" opacity="0"/>${lb}${tag}<path d="${d}" stroke="#000" stroke-opacity="0" stroke-width="22"/><circle cx="${mx}" cy="${my+up}" r="17" fill="#000" fill-opacity="0"/>`,mx,my+up)}
 const rev=(p,d,a,b)=>{const n=d.match(/-?[\d.]+/g).map(Number),pt=[];for(let i=0;i<n.length;i+=2)pt.push(n[i]+' '+n[i+1]);pt.reverse();return p.k=='wire'?`M${pt[0]}Q${pt[1]} ${pt[2]}`:'M'+pt.join('L')};
 const wrap=(p,s,x,y)=>`<g class="p" data-id="${p.id}" fill="none" stroke-linecap="round" stroke-linejoin="round">${s}${p.boom&&performance.now()-p.boom<1700?[-8,0,8].map(o=>`<circle class="puff" cx="${x+o}" cy="${y-6}" r="9" fill="#6b6f73" stroke="none" style="animation-delay:${Math.abs(o)/40}s"/>`).join(''):''}</g>`;
 function drawIC(p){const q=pins(p),x0=30+p.n*P-10,wd=6*P+20,mx=x0+wd/2;let s='',nums='';for(const k in q){const h=hp(q[k]);s+=`<rect x="${h.x-3}" y="${h.r=='e'?h.y-4:h.y-12}" width="6" height="16" fill="#aeb5ba"/>`;nums+=`<text x="${h.x}" y="${h.r=='e'?202:236}" text-anchor="middle" style="font-size:10px;fill:#c3cbd0;stroke:none">${k}</text>`}
- s+=`<rect x="${x0}" y="191" width="${wd}" height="48" rx="3" fill="${p.dead?'#4a3a33':'#24292d'}"/><path d="${p.rev?`M${x0+wd} 208a7 7 0 0 0 0 14`:`M${x0} 208a7 7 0 0 1 0 14`}" fill="#5d666c"/><text x="${mx}" y="220" text-anchor="middle" style="fill:#e8ecee;stroke:none" ${p.rev?`transform="rotate(180 ${mx} 215)"`:''}>${p.dead?'burned':'74HC00'}</text>`;
+ s+=`<rect x="${x0}" y="191" width="${wd}" height="48" rx="3" fill="${p.dead?'#4a3a33':'#24292d'}"/><path d="${p.rev?`M${x0+wd} 208a7 7 0 0 0 0 14`:`M${x0} 208a7 7 0 0 1 0 14`}" fill="#5d666c"/><text x="${mx}" y="220" text-anchor="middle" style="fill:#e8ecee;stroke:none" ${p.rev?`transform="rotate(180 ${mx} 215)"`:''}>${p.dead?'burned':code(p)}</text>`;
  return wrap(p,(sel==p.id?`<rect x="${x0-5}" y="176" width="${wd+10}" height="78" rx="6" fill="#ffb400" opacity=".75"/>`:'')+s+nums+`<circle id="h${p.id}" cx="${mx}" cy="215" r="48" fill="url(#hot)" opacity="0"/><rect x="${x0}" y="191" width="${wd}" height="48" fill="#000" fill-opacity="0"/>`,mx,205)}
 const allH=[];for(const q in ROWS)for(let n=1;n<31;n++)allH.push(q+n);
 const STATIC=(()=>{let s='<defs><radialGradient id="hot"><stop offset="0" stop-color="#ff3b00"/><stop offset="1" stop-color="#ff3b00" stop-opacity="0"/></radialGradient>';for(const c in LC)s+=`<radialGradient id="gl-${c}"><stop offset=".15" stop-color="${LC[c].c}"/><stop offset="1" stop-color="${LC[c].c}" stop-opacity="0"/></radialGradient>`;
@@ -545,18 +622,19 @@ function drawOv(){let s='';const st=LES[mode].steps?.[B.step];if(shown()&&match(
  if(B.h&&!demo)for(const h of diag()?.h||[]){const q=hp(h);s+=`<circle cx="${q.x}" cy="${q.y}" r="10" fill="none" stroke="#0f8a70" stroke-width="4"/>`}
  if(tool=='met')for(const[h,c]of[[red,'#cf2320'],[blk,'#111']]){const q=hp(h);s+=`<path d="M${q.x} ${q.y}l14 -26" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M${q.x} ${q.y}l5 -9" stroke="#ddd" stroke-width="3"/>`}
  $('ov').innerHTML=s}
-const placed=q=>B.parts.some(p=>p.k==q.k&&(p.k=='ic'?p.n==q.n:(p.a==q.a&&p.b==q.b)||(p.a==q.b&&p.b==q.a)));
+const placed=q=>B.parts.some(p=>p.k==q.k&&(p.k=='ic'?p.n==q.n&&code(p)==code(q):(p.a==q.a&&p.b==q.b)||(p.a==q.b&&p.b==q.a)));
 
 /* ---------- panels ---------- */
 const ICON={sel:'<path d="M8 1v15l4-4 3 5 2-1-3-5h6z" fill="currentColor"/>',met:'<path d="M3 15a12 12 0 0 1 24 0M15 15l6-8" stroke="currentColor" stroke-width="2.5" fill="none"/>',wire:'<path d="M2 14Q15 -4 28 14" stroke="#cf2320" stroke-width="4" fill="none"/>',res:'<path d="M0 9h30" stroke="#8d959b" stroke-width="2"/><rect x="5" y="4" width="20" height="10" rx="4" fill="#dcc08e"/><path d="M10 4v10M15 4v10M20 4v10" stroke="#7a4a21" stroke-width="2.5"/>',led:'<path d="M12 9v9M18 9v9" stroke="#8d959b" stroke-width="2"/><path d="M7 12V8a8 7 0 0 1 16 0v4z" fill="#ff2a1f"/>',diode:'<path d="M0 9h30" stroke="#8d959b" stroke-width="2"/><rect x="6" y="4" width="18" height="10" rx="3" fill="#e08a3c"/><path d="M20 4v10" stroke="#111" stroke-width="3"/>',sw:'<rect x="3" y="3" width="24" height="12" rx="3" fill="#7d878d"/><rect x="16" y="5" width="9" height="8" fill="#7be08f"/>',ic:'<rect x="2" y="4" width="26" height="10" fill="#59636a"/><path d="M5 1v3M12 1v3M19 1v3M26 1v3M5 14v3M12 14v3M19 14v3M26 14v3" stroke="#8d959b" stroke-width="2"/>'};
-const TOOLS={wire:'Wire',res:'Resistor',led:'LED',diode:'Diode',sw:'Switch',ic:'NAND',met:'Meter'};
+const TOOLS={wire:'Wire',res:'Resistor',led:'LED',diode:'Diode',sw:'Switch',ic:'Chip',met:'Meter'};
 $('tray').innerHTML=Object.keys(TOOLS).map(k=>`<button data-t="${k}"><svg viewBox="0 0 30 18" aria-hidden="true">${ICON[k]}</svg>${TOOLS[k]}</button>`).join('');
 $('tabs').innerHTML=Object.keys(LES).flatMap(k=>[`<button data-m="${k}">${LES[k].t}</button>`,...(k=='l2'?['<button data-m="rc">Resistors</button>']:[])]).join('');
 const setTool=t=>{tool=t;first=null;if(t!='sel')sel=null;hint();dirty=true};
 let note='';
-function hint(m){note=m||'';const T={sel:'Pick a part above, or tap one on the board to change it.',wire:'Wire: tap the hole for one end.',res:'Resistor: tap the hole for one leg.',led:'LED: tap the hole for the long leg (+).',diode:'Diode: tap the hole for the plain end (+).',sw:'Switch: tap the hole for one leg.',ic:'NAND chip: tap where pin 1 goes in row f.',met:'Meter: tap a hole to move the '+(mv=='red'?'red':'black')+' probe.'};
+function hint(m){note=m||'';const T={sel:'Pick a part above, or tap one on the board to change it.',wire:'Wire: tap the hole for one end.',res:'Resistor: tap the hole for one leg.',led:'LED: tap the hole for the long leg (+).',diode:'Diode: tap the hole for the plain end (+).',sw:'Switch: tap the hole for one leg.',ic:'Chip: tap where pin 1 goes in row f.',met:'Meter: tap a hole to move the '+(mv=='red'?'red':'black')+' probe.'};
  $('hint').textContent=note||(first?`${first} is set. Tap the hole for the ${tool=='led'?'short leg (−)':tool=='diode'?'striped end (−)':'other end'}.`:T[tool])}
-function tt(){return'<table><tr><th>A</th><th>B</th><th>Output</th></tr>'+['00','01','10','11'].map(k=>`<tr><td>${k[0]}</td><td>${k[1]}</td><td>${B.seen[k]??'?'}</td></tr>`).join('')+'</table>'}
+function tt(){const T=LES[mode].tbl,rows=T.in.length==1?['0','1']:['00','01','10','11'],cols=T.multi||[['','Output']];
+ return'<table><tr>'+T.in.map((x,i)=>`<th>${'AB'[i]}</th>`).join('')+cols.map(c=>`<th>${c[1]}</th>`).join('')+'</tr>'+rows.map(k=>'<tr>'+[...k].map(v=>`<td>${v}</td>`).join('')+cols.map(c=>`<td>${B.seen[c[0]+k]??'?'}</td>`).join('')+'</tr>').join('')+'</table>'}
 let rcOn=false,ctxKey='',stepKey='',abt=false;
 function panels(){
  const L=LES[mode];let h='';
@@ -565,6 +643,7 @@ function panels(){
  else if(mode=='free')h='<h2>Free build</h2><p>Pick a part, then tap two holes. Raise the supply or shrink a resistor to see what gives out first.</p>'+help()+`<div class="row"><button data-a="chk" aria-pressed="${!!B.h}">Check my circuit</button></div>`;
  else if(B.step<L.steps.length){const s=L.steps[B.step];h=`<h2>${L.t}, step ${B.step+1} of ${L.steps.length}</h2><p><b>${s.g}</b></p>${s.tt?tt():''}${B.step&&!B.h&&!B.y?`<div class="why"><b>Why that worked</b>${HINT[mode][B.step-1][1]}</div>`:''}${offer()}${help()}<div class="row">${helpB()}<button data-a="dre">Watch demo</button><button data-a="restart">Restart</button></div>`}
  else h=`<h2>${L.t}: done</h2><p>${L.done()}</p>${L.tt?tt():''}<div class="row"><button data-a="next">Next: ${LES[L.next].t}</button><button data-a="restart">Do it again</button></div>`;
+ h+=traceHTML();
  if(stepKey!=h){const a=document.activeElement,k=$('step').contains(a)&&a.dataset.a,x=a?.id=='ex';$('step').innerHTML=h;stepKey=h;if(k)($('step').querySelector(`[data-a="${k}"]`)||$('step').querySelector('[data-a=hide]'))?.focus();if(x)$('ex')?.focus()}
  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==(rcOn?'rc':mode)));document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tool));
  $('pw').setAttribute('aria-pressed',B.on&&!trip);$('pw').textContent=trip?'Reset fuse':B.on?'Power is on':'Power is off';$('vs').value=B.v;$('vv').textContent=B.v.toFixed(1)+' V';$('ia').textContent='Drawing '+fA(sol.is);
@@ -575,7 +654,7 @@ function panels(){
 // the row under the tape: instructions, or the controls of the part you tapped
 function ctx(){const p=tool=='sel'&&B.parts.find(x=>x.id==sel);let c='';
  if(p){const o=(L,cur,f)=>L.map(v=>`<option value="${v}" ${v==cur?'selected':''}>${f(v)}</option>`).join('');c=`<b>${p.name}</b>`;
-  if(p.dead)c+='<button data-a="rep1">Replace</button>';else{if(p.k=='res')c+=`<select id="val" aria-label="Value of ${p.name}">${o(RV,p.v,fR)}</select>`;if(p.k=='led')c+=`<select id="val" aria-label="Colour of ${p.name}">${o(Object.keys(LC),p.c,v=>v[0].toUpperCase()+v.slice(1))}</select>`;if(p.k=='sw')c+=`<button data-a="tog">Turn ${p.on?'off':'on'}</button>`;if(['led','diode','ic'].includes(p.k))c+='<button data-a="flip" title="Turn it around">Flip</button>'}
+  if(p.dead)c+='<button data-a="rep1">Replace</button>';else{if(p.k=='res')c+=`<select id="val" aria-label="Value of ${p.name}">${o(RV,p.v,fR)}</select>`;if(p.k=='led')c+=`<select id="val" aria-label="Colour of ${p.name}">${o(Object.keys(LC),p.c,v=>v[0].toUpperCase()+v.slice(1))}</select>`;if(p.k=='sw')c+=`<button data-a="tog">Turn ${p.on?'off':'on'}</button><button data-a="bz" title="Real contacts bounce">${p.bz?'Bouncy':'Clean'}</button>`;if(p.k=='ic')c+=`<select id="val" aria-label="Which chip">${o(Object.keys(CHIPS),p.t||'00',v=>'74HC'+v+' '+CHIPS[v].n)}</select>`;if(['led','diode','ic'].includes(p.k))c+='<button data-a="flip" title="Turn it around">Flip</button>'}
   c+=`<button data-a="del" aria-label="Remove ${p.name}">Remove</button>`}
  $('hint').hidden=!!p;$('ctx').hidden=!p;$('dn').hidden=tool=='sel';$('dn').textContent=first?'Cancel':'Done';
  if(c!=ctxKey){ctxKey=c;const e=document.activeElement,k=$('ctx').contains(e)&&(e.id||e.dataset.a);$('ctx').innerHTML=c;if(k)($(k)||$('ctx').querySelector(`[data-a="${k}"]`))?.focus()}}
@@ -585,17 +664,17 @@ function inspect(){const e=$('ins');
  e.innerHTML=`<h3>${p.k=='led'?'':KIND[p.k]+' '}${p.name}</h3><div id="lv"></div><div class="row"><button data-a="abt" aria-pressed="${abt}">How it works</button>${p.k=='res'?'<button data-a="rings">Read its rings</button>':''}</div><div id="abt"></div>`;live()}
 function live(){const p=B.parts.find(x=>x.id==sel);if(!p||!$('lv'))return;const l=load(p);let h='';
  if(p.dead)h='<p>Burned out. It no longer conducts.</p>';
- else if(p.k=='ic')h=`<p class="mut">${p.pow?'Powered at '+fV(p.vc):'No power between pin 14 (+) and pin 7 (−)'}. Pin 1 A, pin 2 B, pin 3 output. Three more gates sit on pins 4-5-6, 9-10-8 and 12-13-11.</p>`;
+ else if(p.k=='ic')h=`<p class="mut">${p.pow?'Powered at '+fV(p.vc):'No power between pin 14 (+) and pin 7 (−)'}. First gate: ${cdef(p).g[0].length==2?'pin 1 in, pin 2 out':'pins 1 and 2 in, pin 3 out'}.</p>`;
  else{const d=V(p.a)-V(p.b);h=`<dl><div><dt>Voltage</dt><dd class="big">${fV(Math.abs(d))}</dd></div><div><dt>Current</dt><dd class="big">${fA(I(p))}</dd></div><div><dt>Heat</dt><dd class="big">${fP(Math.abs(d*I(p)))}</dd></div></dl>`}
  if(!p.dead&&l.lab)h+=`<div class="bar"><i class="${l.u>1?'h':''}" style="width:${Math.max(0,Math.min(100,l.u*100))}%"></i></div><p class="mut">${l.lab}: ${Math.round(Math.max(0,l.u)*100)}%</p>`;$('lv').innerHTML=h;$('abt').innerHTML=abt?ABOUT[p.k](p).map(x=>`<p>${x}</p>`).join(''):''}
 const nice=h=>{const{r:q,n}=hp(h);return q[1]?(q[0]=='T'?'top ':'bottom ')+(q[1]=='+'?'+':'−')+' rail':h};
 const niceH=h=>{const{r:q,n}=hp(h);return q[1]?nice(h)+' at '+n:h};
 const nn=n=>/^[TB]/.test(n)?nice(n+'1'):n[0]=='U'?`a${n.slice(1)} to e${n.slice(1)}`:`f${n.slice(1)} to j${n.slice(1)}`;
 let md='';
-function sheet(ws){const ps=B.parts,ct={};for(const p of ps){const k=p.k=='res'?`${fR(p.v)} resistor, ¼ W`:p.k=='led'?`5 mm LED, ${p.c}`:p.k=='diode'?'1N4148 diode':p.k=='sw'?'Small on/off switch with leads':p.k=='ic'?'74HC00 quad NAND chip (14-pin DIP)':'Jumper wire';ct[k]=(ct[k]||0)+1}
+function sheet(ws){const ps=B.parts,ct={};for(const p of ps){const k=p.k=='res'?`${fR(p.v)} resistor, ¼ W`:p.k=='led'?`5 mm LED, ${p.c}`:p.k=='diode'?'1N4148 diode':p.k=='sw'?(p.bz?'Push button (press to make contact)':'Small on/off switch with leads'):p.k=='ic'?`${code(p)} ${cdef(p).n} chip (14-pin DIP)`:'Jumper wire';ct[k]=(ct[k]||0)+1}
  const pl=ps.length?['1 × breadboard and a '+B.v.toFixed(1)+' V supply',...Object.entries(ct).map(([k,n])=>`${n} × ${k}`)]:[];if(of('ic').length)pl.push('1 × 100 nF capacitor, across the chip’s power pins');
- const od={ic:0,wire:1,res:2,diode:3,led:4,sw:5},wl=ps.length?['Leave the power off while you wire.',...[...ps].sort((a,b)=>od[a.k]-od[b.k]).map(p=>p.k=='ic'?`74HC00: pin 1 in ${pins(p)[1]}, notch facing ${p.rev?'right':'left'}.`:p.k=='led'?`LED: long leg in ${niceH(p.a)}, short leg in ${niceH(p.b)}.`:p.k=='diode'?`Diode: plain end in ${niceH(p.a)}, striped end in ${niceH(p.b)}.`:`${p.k=='res'?fR(p.v)+' resistor':KIND[p.k]}: ${niceH(p.a)} to ${niceH(p.b)}.`)]:[];
- if(of('ic').length){wl.push('Fit the 100 nF capacitor between the pin 14 and pin 7 strips.');const q=of('ic')[0],u=used(q),f=[4,5,9,10,12,13].filter(k=>!u.includes(k));if(f.length)wl.push(`Connect unused inputs, pins ${f.join(', ')}, to the − rail.`)}
+ const od={ic:0,wire:1,res:2,diode:3,led:4,sw:5},wl=ps.length?['Leave the power off while you wire.',...[...ps].sort((a,b)=>od[a.k]-od[b.k]).map(p=>p.k=='ic'?`${code(p)}: pin 1 in ${pins(p)[1]}, notch facing ${p.rev?'right':'left'}.`:p.k=='led'?`LED: long leg in ${niceH(p.a)}, short leg in ${niceH(p.b)}.`:p.k=='diode'?`Diode: plain end in ${niceH(p.a)}, striped end in ${niceH(p.b)}.`:`${p.k=='res'?fR(p.v)+' resistor':p.bz?'Push button':KIND[p.k]}: ${niceH(p.a)} to ${niceH(p.b)}.`)]:[];
+ if(of('ic').length){wl.push('Fit the 100 nF capacitor between the pin 14 and pin 7 strips.');const q=of('ic')[0],u=used(q),f=cdef(q).g.flatMap(g=>g.slice(0,-1)).filter(k=>!u.includes(k)).sort((a,b)=>a-b);if(f.length)wl.push(`Connect unused inputs, pins ${f.join(', ')}, to the − rail.`)}
  const bad=ps.some(p=>p.dead)||trip||ws.some(x=>/over its|floating/.test(x)),ml=[];if(ps.length&&!bad&&B.on){const ns=[...new Set(ps.flatMap(p=>p.k=='ic'?[1,2,3,7,14].map(k=>net(pins(p)[k])):[net(p.a),net(p.b)]))].filter(n=>n!='T-'&&sol.fl.has(n));ml.push('Black probe on the top − rail, red probe on:');ns.forEach(n=>ml.push(`${nn(n)}: ${fV(sol.v[n])}`))}
  if(of('sw').length&&ml.length)ml.push('Switch positions: '+of('sw').map(p=>p.name+(p.on?' on':' off')).join(', ')+'.');
  if(!ml.length)ml.push(!ps.length?'Expected readings appear once there is a circuit.':bad?'Fix the problem on the board to get expected readings.':'Turn the power on to get expected readings.');
@@ -605,7 +684,7 @@ function sheet(ws){const ps=B.parts,ct={};for(const p of ps){const k=p.k=='res'?
 
 /* ---------- actions ---------- */
 function refresh(){dirty=false;solve();
- if(mode=='l3'&&chip()&&chip().pow&&B.step>=6){const c=chip(),g=V(pins(c)[7]),a=[1,2,3].map(k=>V(pins(c)[k])-g>c.vc/2?1:0);B.seen[''+a[0]+a[1]]=a[2]}
+ {const T=LES[mode].tbl,c=chip();if(T&&c&&c.pow&&B.step>=T.from){const hi=n=>V(pins(c)[n])-V(pins(c)[7])>c.vc/2?1:0;B.seen[(T.multi?c.t+':':'')+T.in.map(hi).join('')]=hi(T.out)}}
  const L=LES[mode],s0=B.step;if(L.steps&&!demo)while(B.step<L.steps.length&&L.steps[B.step].ok())B.step++;if(s0!=B.step){B.h=0;B.y=false;B.tr=0;B.of=false;B.wait=0}
  if(!demo&&!B.of&&L.steps?.[B.step]){const ad=L.steps[B.step].add||[];if(B.tr>=Math.max(1,ad.length+ad.some(q=>q.k=='res'&&q.v!=220)))B.of=true}
  const o={ic:0,wire:3,res:2,diode:2,sw:2,led:4};
@@ -621,19 +700,29 @@ const heal=p=>{p.dead=false;p.s=0;p.boom=0;if(fail?.id==p.id)fail=null};
 const taken=h=>B.parts.some(p=>holes(p).includes(h));
 function put(p){const hs=holes(p),t=hs.find(taken);if(t)return hint(`${niceH(t)} already has a leg in it. Each hole takes one.`),false;push('adding the '+KIND[p.k].replace('Wire','wire').replace('Res','res').replace('Diode','diode').replace('Switch','switch'));add(p);dirty=true;return true}
 function tap(h){cur=h;if(tool=='met'){if(mv=='red')red=h;else blk=h;dirty=true;return}
- if(tool=='ic'){const{n}=hp(h);if(n>24)hint('The chip needs seven columns. Start at column 24 or lower.');else if(put(ic(n)))setTool('sel');return}
+ if(tool=='ic'){const{n}=hp(h);if(n>24)hint('The chip needs seven columns. Start at column 24 or lower.');else if(put(ic(n,false,LES[mode].chip||'00')))setTool('sel');return}
  if(taken(h)){hint(`${niceH(h)} already has a leg in it. Each hole takes one.`);return}
  if(!first||first==h){first=first?null:h;hint();dirty=true;return}
  const a=hp(first),b=hp(h);if((tool=='res'||tool=='diode')&&Math.hypot(a.x-b.x,a.y-b.y)<P*3-1){hint('That is too close. The body needs its legs at least three holes apart.');return}
  const f=first;first=null;if(put(tool=='wire'?w(f,h):tool=='res'?r(f,h,220):tool=='led'?led(f,h):tool=='diode'?dio(f,h):sw(f,h))){if(tool!='wire')sel=B.parts.at(-1).id;const t=tool;hint();if(t!='wire'){tool='sel'}}}
 const near=e=>{const q=$('bd').getBoundingClientRect(),x=(e.clientX-q.left)*W/q.width,y=(e.clientY-q.top)*H/q.height;let m=null,d=24;for(const h of allH){const z=hp(h),t=Math.hypot(z.x-x,z.y-y);if(t<d){d=t;m=h}}return m};
-function pick(id){const p=B.parts.find(x=>x.id==id);sel=id;if(p?.k=='sw'){push('flipping '+p.name);p.on=!p.on}dirty=true}
+function pick(id){const p=B.parts.find(x=>x.id==id);sel=id;if(p?.k=='sw'){push('flipping '+p.name);throwSw(p)}dirty=true}
 $('bd').addEventListener('click',e=>{if(tool=='sel'){const g=e.target.closest('.p');if(g)pick(+g.dataset.id);else{sel=null;dirty=true}}else{const h=near(e);if(h)tap(h)}});
 $('bd').addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||tool=='sel')return;const h=near(e);if(h!=cur){cur=h;drawOv()}});
 $('bd').addEventListener('keydown',e=>{const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],K=Object.keys(ROWS);if(D){e.preventDefault();const q=hp(cur||'a5');cur=K[Math.max(0,Math.min(13,K.indexOf(q.r)+D[1]))]+Math.max(1,Math.min(30,q.n+D[0]));if(tool=='sel')hint(cur);drawOv()}
  else if(e.key=='Enter'&&cur){if(tool!='sel')tap(cur);else{const p=B.parts.find(p=>holes(p).includes(cur));if(p)pick(p.id)}}else if(e.key=='Escape')setTool('sel');else if((e.key=='Delete'||e.key=='Backspace')&&sel)act('del')});
 $('tray').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t==tool?'sel':b.dataset.t)};
 $('dn').onclick=()=>setTool('sel');
+// a bouncy switch makes and breaks several times before it settles; solve each step and keep what was seen
+function throwSw(p){const to=!p.on;if(!p.bz){p.on=to;return}
+ const n=[net(p.a),net(p.b)].find(x=>!/^[TB]/.test(x))??net(p.b),R=[],O=[];
+ const look=()=>{solve();const c=chip();R.push((sol.v[n]||0)>2.5?1:0);O.push(c&&c.pow&&used(c).length?(pv(cdef(c).g[0].at(-1))-pv(7)>c.vc/2?1:0):null)};
+ look();const k=2+Math.floor(Math.random()*3);for(let i=0;i<k;i++){p.on=to;look();p.on=!to;look()}p.on=to;look();look();
+ const ed=a=>a.filter((v,i)=>i&&v!==a[i-1]).length;B.trace={name:p.name,R,O,r:ed(R),o:O[0]===null?null:ed(O)};B.pressed=true;
+ if(B.trace.o===1&&B.trace.r>2)B.steady=true}
+function traceHTML(){const t=B.trace;if(!t||!of('sw').some(p=>p.bz))return'';const W0=260,dx=W0/(t.R.length-1||1),line=(a,y,c)=>`<path d="M0 ${y-(a[0]?18:0)}${a.map((v,i)=>i?`H${(i*dx).toFixed(1)}V${y-(v?18:0)}`:'').join('')}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+ const tm=n=>n+(n==1?' time':' times');
+ return`<div class="why" id="tr"><b>What ${t.name} really did</b>${of('sw').some(p=>p.name==t.name&&p.on)?' <span class="mut">It is held down until you tap it again.</span>':''}<svg viewBox="-2 0 ${W0+4} ${t.o===null?30:60}" style="display:block;width:100%;max-width:320px;margin:4px 0" role="img" aria-label="The switch contact changed ${tm(t.r)}${t.o===null?'':', the output '+tm(t.o)}">${line(t.R,24,'#e8730c')}${t.o===null?'':line(t.O,54,'#2c9a3f')}</svg>Contact (orange) changed <strong>${tm(t.r)}</strong>.${t.o===null?'':` Chip output (green) changed <strong>${tm(t.o)}</strong>.${t.o===0&&joined(3,4)&&joined(6,2)?' Releasing a button, or pressing the same one again, leaves the latch as it was.':''}`} <span class="mut">Slowed down: real bounce is over in milliseconds.</span></div>`}
 const loadP=(ps)=>{B.parts=[];ps.forEach(p=>add(p));fail=null;trip=false;sel=null;first=null};
 const begin=m=>{S[m]=fresh();B=S[m];if(m=='lab'){loadP(EXP[0].p);B.on=false}else loadP(LES[m].start||[])};
 function go(m){closeRc();stopDemo();mode=m;fail=null;trip=false;sel=null;tool='sel';first=null;if(S[m])B=S[m];else begin(m);hint();dirty=true;$('sc').scrollLeft=0;if(DEMO[m]&&!B.dem)startDemo()}
@@ -647,7 +736,7 @@ function act(a){const p=B.parts.find(x=>x.id==sel);
  if(a=='fire'){B.on=true;B.fired=true}if(a=='exp')exp(B.exp);if(a=='fix'){const e=EXP[B.exp];loadP(e.f);B.v=e.fv||e.v;B.on=true;B.fixed=true;B.hist=[]}
  if(a=='rep'){const q=B.parts.find(x=>x.id==fail?.id);if(q)heal(q);fail=null}if(a=='rep1'&&p)heal(p);
  if(a=='fuse'){trip=false;tripS=0;fail=null;B.on=false}
- if(a=='tog'&&p){push('flipping '+p.name);p.on=!p.on}
+ if(a=='tog'&&p){push('flipping '+p.name);throwSw(p)}if(a=='bz'&&p){push('changing '+p.name);p.bz=!p.bz;B.trace=null}
  if(a=='flip'&&p){push('turning '+p.name+' around');if(p.k=='ic')p.rev=!p.rev;else[p.a,p.b]=[p.b,p.a]}
  if(a=='del'&&p){push('removing '+p.name);hint(p.name+' removed. Undo brings it back.');B.parts=B.parts.filter(x=>x!=p);if(fail?.id==p.id)fail=null;sel=null}
  if(a=='hint')B.h=(B.h||0)+1;if(a=='hide')B.h=0;if(a=='why')B.y=!B.y;if(a=='chk')B.h=B.h?0:1;if(a=='abt')abt=!abt;
@@ -655,7 +744,7 @@ function act(a){const p=B.parts.find(x=>x.id==sel);
  if(a=='pr')mv='red';if(a=='pb')mv='blk';if(a=='pr'||a=='pb')hint();dirty=true}
 $('step').onclick=$('side').onclick=$('ctx').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)};
 $('step').addEventListener('change',e=>{if(e.target.id=='ex'){exp(+e.target.value);dirty=true}});
-$('ctx').addEventListener('change',e=>{if(e.target.id!='val')return;const p=B.parts.find(x=>x.id==sel);push('changing '+p.name);if(p.k=='res')p.v=+e.target.value;else p.c=e.target.value;dirty=true});
+$('ctx').addEventListener('change',e=>{if(e.target.id!='val')return;const p=B.parts.find(x=>x.id==sel);push('changing '+p.name);if(p.k=='res')p.v=+e.target.value;else if(p.k=='ic'){p.t=e.target.value;delete p.out}else p.c=e.target.value;dirty=true});
 $('pw').onclick=()=>{if(trip)act('fuse');else B.on=!B.on;dirty=true};
 let vd=false;$('vs').onchange=()=>vd=false;$('vs').oninput=e=>{if(!vd){push('changing the supply',true);vd=true}B.v=+e.target.value;dirty=true};
 $('un').onclick=()=>travel('hist','redo','Undid');$('rd').onclick=()=>travel('redo','hist','Redid');
@@ -827,15 +916,15 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&$('cd2').classList.contains('
 $('cdsel').onchange=e=>{const i=+e.target.dataset.i;cd.b[i]=+e.target.value;cdDraw();$('cdsel').querySelector(`[data-i="${i}"]`).focus()};
 $('cdn').onclick=e=>{const x=e.target.closest('[data-n]');if(!x||x.dataset.n==cd.b.length)return;const n=+x.dataset.n;cd.b=toB(oval(cd.b),n,n==4?10:1)||(n==4?[2,2,1,10]:[2,2,0,0,1]);cdDraw()};
 setInterval(cdShow,300);
-const state=()=>({app:'csLogic',version:1,mode,rc:{seen:rc.seen,chart:rc.chart,ok:rc.ok,ch:rc.ch},S:Object.fromEntries(Object.entries(S).map(([k,b])=>[k,{v:b.v,on:b.on,step:b.step,dem:!!b.dem,exp:b.exp,fixed:!!b.fixed,seen:b.seen,parts:b.parts.map(({k,a,b:z,v,c,on,n,rev,dead})=>({k,a,b:z,v,c,on,n,rev,dead:!!dead}))}]))});
+const state=()=>({app:'csLogic',version:1,mode,rc:{seen:rc.seen,chart:rc.chart,ok:rc.ok,ch:rc.ch},S:Object.fromEntries(Object.entries(S).map(([k,b])=>[k,{v:b.v,on:b.on,step:b.step,dem:!!b.dem,exp:b.exp,fixed:!!b.fixed,seen:b.seen,parts:b.parts.map(({k,a,b:z,v,c,on,n,rev,t,bz,dead})=>({k,a,b:z,v,c,on,n,rev,t,bz,dead:!!dead}))}]))});
 // a save may come from anywhere, so rebuild it from known-good values only
 function clean(d){if(!d||typeof d!='object'||!d.S||typeof d.S!='object')return null;
  const num=(x,lo,hi,df)=>typeof x=='number'&&isFinite(x)?Math.min(hi,Math.max(lo,x)):df,own=(o,k)=>typeof k=='string'&&Object.hasOwn(o,k),hole=h=>typeof h=='string'&&/^([TB][+-]|[a-j])([1-9]|[12]\d|30)$/.test(h),out={};
  for(const m of Object.keys(LES)){const x=Object.hasOwn(d.S,m)?d.S[m]:null;if(!x||typeof x!='object'||!Array.isArray(x.parts))continue;if(DEMO[m]&&x.dem===undefined)continue;
   const b=fresh(),busy=new Set();b.v=num(x.v,0,12,5);b.on=x.on!==false;b.dem=!!x.dem;b.fixed=!!x.fixed;b.step=Math.floor(num(x.step,0,LES[m].steps?.length||0,0));b.exp=Math.floor(num(x.exp,0,EXP.length-1,0));
-  for(const k of['00','01','10','11'])if(x.seen?.[k]===0||x.seen?.[k]===1)b.seen[k]=x.seen[k];
+  for(const[k,v]of Object.entries(x.seen||{}))if(/^((00|04|08|32):)?[01]{1,2}$/.test(k)&&(v===0||v===1))b.seen[k]=v;
   for(const p of x.parts.slice(0,300)){if(!p||!own(KIND,p.k))continue;let q;
-   if(p.k=='ic'){if(!Number.isInteger(p.n)||p.n<1||p.n>24)continue;q=ic(p.n,!!p.rev)}else{if(!hole(p.a)||!hole(p.b)||p.a==p.b)continue;q={k:p.k,a:p.a,b:p.b};if(p.k=='res')q.v=RV.includes(p.v)?p.v:220;if(p.k=='led')q.c=own(LC,p.c)?p.c:'red';if(p.k=='sw')q.on=!!p.on}
+   if(p.k=='ic'){if(!Number.isInteger(p.n)||p.n<1||p.n>24)continue;q=ic(p.n,!!p.rev,own(CHIPS,p.t)?p.t:'00')}else{if(!hole(p.a)||!hole(p.b)||p.a==p.b)continue;q={k:p.k,a:p.a,b:p.b};if(p.k=='res')q.v=RV.includes(p.v)?p.v:220;if(p.k=='led')q.c=own(LC,p.c)?p.c:'red';if(p.k=='sw'){q.on=!!p.on;q.bz=!!p.bz}}
    if(holes(q).some(h=>busy.has(h)))continue;holes(q).forEach(h=>busy.add(h));add(q,b.parts).dead=!!p.dead}
   out[m]=b}
  return Object.keys(out).length?{mode:own(LES,d.mode)?d.mode:'l1',S:out,rc:{seen:d.rc?.seen===true,chart:d.rc?.chart===true,ok:Math.floor(num(d.rc?.ok,0,99999,0)),ch:Math.floor(num(d.rc?.ch,0,IN.length,0))}}:null}
@@ -843,7 +932,7 @@ let kept=true;
 function save(){let ok=true;try{localStorage.setItem('cslogic1',JSON.stringify(state()))}catch{ok=false}if(ok!=kept){kept=ok;if(!ok)$('kst').textContent='This browser is blocking saved data, so your progress will be lost when you close this page. Download a file to keep it. Nothing is sent to us.'}}
 const say=t=>$('kmsg').textContent=t;
 let yes=null;function ask(t,b,fn){$('ask').innerHTML='<p></p><div class="row"><button class="pri" id="ay"></button><button id="an">Cancel</button></div>';$('ask').firstChild.textContent=t;$('ay').textContent=b;yes=fn;say('');$('ask').hidden=false;$('ay').onclick=()=>{$('ask').hidden=true;yes()};$('an').onclick=()=>{$('ask').hidden=true;say('Nothing changed.')};$('ay').focus()}
-const what=d=>{const n=['l1','l2','l3'].filter(k=>d.S[k]?.step>=LES[k].steps.length).length,p=d.S.free?.parts.length||0;return`${n} of 3 lessons finished, ${p} part${p==1?'':'s'} on the free build board`};
+const what=d=>{const L=Object.keys(LES).filter(k=>LES[k].steps),n=L.filter(k=>d.S[k]?.step>=LES[k].steps.length).length,p=d.S.free?.parts.length||0;return`${n} of ${L.length} lessons finished, ${p} part${p==1?'':'s'} on the free build board`};
 function offerRestore(txt){let d=null;try{d=clean(JSON.parse(txt))}catch{}if(!d){$('ask').hidden=true;say('That is not a csLogic save, so nothing changed.');return}
  ask(`This save has ${what(d)}. Restoring replaces the progress you have here.`,'Replace my progress',()=>{stopDemo();S=d.S;Object.assign(rc,d.rc);go(d.mode);say('Progress restored.');$('step').scrollIntoView({block:'center'})})}
 const fname=()=>{const t=new Date(),z=n=>String(n).padStart(2,'0');return`csLogic-progress-${t.getFullYear()}-${z(t.getMonth()+1)}-${z(t.getDate())}.json`};
