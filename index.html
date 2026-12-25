@@ -111,6 +111,11 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px
 #shb h2{font-size:22px;margin:0 0 4px}#shq{width:min(240px,100%,48vh);margin:10px auto}#shq svg{display:block;width:100%;height:auto;border-radius:6px}
 #shu{font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}#shb .row{justify-content:center;margin-top:12px}
 #shm{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:6px;background:var(--acc);color:#12232e;font-weight:500;text-decoration:none}
+/* occasional reminder about saved progress */
+#mv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;overflow:auto;padding:16px;background:#000a}#mv[hidden]{display:none}
+#mvb{position:relative;margin:auto;width:min(420px,100%);padding:18px;border-radius:10px;background:var(--card);color:var(--ink);text-align:center}
+#mvb h2{font-size:22px;margin:0 36px 8px}#mvb p{margin-top:10px}#mvx{position:absolute;top:6px;right:6px;width:44px;min-height:44px;padding:0;font-size:24px;line-height:1}
+#mvt{font-size:14px;font-variant-numeric:tabular-nums}
 </style>
 <section id="bench"><div class="w">
 <header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"  aria-hidden="true"><rect x="3" y="3" width="214" height="214" rx="47" fill="#12232E"/><clipPath id="a"><rect x="6" y="6" width="208" height="208" rx="44"/></clipPath><g clip-path="url(#a)"><g transform="translate(6 6)"><path d="M -2.0 198.0 L 0.7 196.1 L 3.4 193.7 L 6.1 192.0 L 8.7 189.4 L 11.4 186.8 L 14.1 185.0 L 16.8 182.3 L 19.5 180.2 L 22.2 178.8 L 24.8 178.2 L 27.5 176.9 L 30.2 176.3 L 32.9 175.0 L 35.6 173.5 L 38.3 171.9 L 40.9 170.6 L 43.6 168.2 L 46.3 166.4 L 49.0 165.6 L 51.7 160.2 L 54.4 158.8 L 57.0 156.4 L 59.7 155.0 L 62.4 153.9 L 65.1 151.5 L 67.8 149.8 L 70.5 148.7 L 73.1 147.4 L 75.8 144.1 L 78.5 143.3 L 81.2 140.8 L 83.9 140.0 L 86.6 140.2 L 89.2 144.8 L 91.9 150.8 L 94.6 152.8 L 97.3 156.8 L 100.0 161.3 L 102.7 161.8 L 105.3 169.0 L 108.0 172.1 L 110.7 172.5 L 113.4 170.9 L 116.1 167.3 L 118.8 160.1 L 121.4 158.4 L 124.1 156.9 L 126.8 155.5 L 129.5 155.0 L 132.2 154.3 L 134.9 154.0 L 137.5 152.4 L 140.2 152.1 L 142.9 152.3 L 145.6 152.8 L 148.3 153.0 L 151.0 153.4 L 153.6 153.4 L 156.3 154.4 L 159.0 157.3 L 161.7 163.2 L 164.4 163.6 L 167.1 160.6 L 169.7 159.2 L 172.4 158.4 L 175.1 158.2 L 177.8 158.2 L 180.5 158.2 L 183.2 158.5 L 185.8 159.3 L 188.5 159.8 L 191.2 160.6 L 193.9 161.1 L 196.6 161.1 L 199.3 158.3 L 201.9 156.2 L 204.6 155.2 L 207.3 153.9 L 210.0 151.5 L 210 210 L -2 210 Z" fill="#2A4D5E"/><path d="M -2.0 198.0 L 0.7 196.1 L 3.4 193.7 L 6.1 192.0 L 8.7 189.4 L 11.4 186.8 L 14.1 185.0 L 16.8 182.3 L 19.5 180.2 L 22.2 178.8 L 24.8 178.2 L 27.5 176.9 L 30.2 176.3 L 32.9 175.0 L 35.6 173.5 L 38.3 171.9 L 40.9 170.6 L 43.6 168.2 L 46.3 166.4 L 49.0 165.6 L 51.7 160.2 L 54.4 158.8 L 57.0 156.4 L 59.7 155.0 L 62.4 153.9 L 65.1 151.5 L 67.8 149.8 L 70.5 148.7 L 73.1 147.4 L 75.8 144.1 L 78.5 143.3 L 81.2 140.8 L 83.9 140.0 L 86.6 140.2 L 89.2 144.8 L 91.9 150.8 L 94.6 152.8 L 97.3 156.8 L 100.0 161.3 L 102.7 161.8 L 105.3 169.0 L 108.0 172.1 L 110.7 172.5 L 113.4 170.9 L 116.1 167.3 L 118.8 160.1 L 121.4 158.4 L 124.1 156.9 L 126.8 155.5 L 129.5 155.0 L 132.2 154.3 L 134.9 154.0 L 137.5 152.4 L 140.2 152.1 L 142.9 152.3 L 145.6 152.8 L 148.3 153.0 L 151.0 153.4 L 153.6 153.4 L 156.3 154.4 L 159.0 157.3 L 161.7 163.2 L 164.4 163.6 L 167.1 160.6 L 169.7 159.2 L 172.4 158.4 L 175.1 158.2 L 177.8 158.2 L 180.5 158.2 L 183.2 158.5 L 185.8 159.3 L 188.5 159.8 L 191.2 160.6 L 193.9 161.1 L 196.6 161.1 L 199.3 158.3 L 201.9 156.2 L 204.6 155.2 L 207.3 153.9 L 210.0 151.5" fill="none" stroke="#B9D3DC" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g></g><rect x="3" y="3" width="214" height="214" rx="47" fill="none" stroke="#E07A2E" stroke-width="6"/><path d="M33 55L55 79L33 103" fill="none" stroke="#E07A2E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 48H100A31 31 0 0 1 100 110H74Z" fill="#F5F6F4" stroke="#F5F6F4" stroke-width="4" stroke-linejoin="round"/><circle cx="146" cy="79" r="11.5" fill="#E07A2E"/><rect x="164" y="101" width="28" height="9" rx="2" fill="#E07A2E"/></svg><div><h1><b>cs</b><span>Logic</span></h1><small>by csTechnologies</small></div></div><div id="hb"><button id="sh" aria-haspopup="dialog">Share</button><button id="sv" title="Save or restore your progress">Save</button></div><nav class="scroll" id="tabs" aria-label="Lessons"></nav></header>
@@ -216,6 +221,30 @@ g('sh').onclick=()=>open(true);g('shx').onclick=()=>open(false);g('shp').onclick
 g('shc').onclick=()=>{const no=()=>g('shs').textContent='Could not copy. Select the link above instead.';
  try{navigator.clipboard.writeText(link()).then(()=>g('shs').textContent='Link copied.',no)}catch{no()}};
 addEventListener('keydown',e=>{if(g('shp').hidden)return;if(e.key=='Escape')open(false);else if(e.key=='Tab'){const f=[g('shm'),g('shc'),g('shx')],i=f.indexOf(document.activeElement);f[(i+(e.shiftKey?-1:1)+3)%3].focus()}else return;e.preventDefault();e.stopImmediatePropagation()},true)})();
+</script>
+<div id="mv" hidden><div id="mvb" role="dialog" aria-modal="true" aria-labelledby="mvh">
+<button id="mvx" aria-label="Close">&times;</button>
+<h2 id="mvh">Your progress lives here</h2>
+<p><strong>csLogic saves your work only in this browser, on this device.</strong> We never get a copy.</p>
+<p>Clearing browser data can erase it. It will not follow you to another device, another browser or a new web address.</p>
+<p>To keep it or move it, download a file.</p>
+<p><button class="pri" id="mvd">Download my progress</button></p>
+<p id="mvs" role="status"></p><p id="mvt"></p></div></div>
+<script>
+(()=>{const g=i=>document.getElementById(i),K='cslogic-remind',DAY=864e5,SECS=30;
+// a gap of 5 to 9 days, picked afresh each time. Add ?preview-reminder to the address to see it now.
+const later=()=>Date.now()+(5+Math.floor(Math.random()*5))*DAY;
+if(!/preview-reminder/.test(location.search)){try{const due=+localStorage.getItem(K);if(Date.now()<due)return;localStorage.setItem(K,later())}catch{return}}
+let left=SECS,timer;const was=document.activeElement;
+const close=()=>{g('mv').hidden=true;clearInterval(timer);was&&was.focus&&was.focus()};
+// reading or using the box stops the countdown, so nobody is rushed
+const stop=()=>{if(!timer)return;clearInterval(timer);timer=0;g('mvt').textContent='Countdown stopped. Close when you are ready.'};
+const show=()=>g('mvt').textContent='Closes in '+left+' s. Tap the box to keep it open.';
+show();timer=setInterval(()=>{if(--left<=0)close();else show()},1000);
+g('mv').hidden=false;g('mvx').focus();
+g('mvx').onclick=close;g('mvb').onpointerdown=e=>{if(e.target!=g('mvx'))stop()};
+g('mvd').onclick=()=>{stop();g('dl').click();g('mvs').textContent='Check your downloads for the csLogic progress file.'};
+addEventListener('keydown',e=>{if(g('mv').hidden)return;if(e.key=='Escape')close();else if(e.key=='Tab'){stop();(document.activeElement==g('mvx')?g('mvd'):g('mvx')).focus()}else return;e.preventDefault();e.stopImmediatePropagation()},true)})();
 </script>
 <script>
 if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?this.length+i:i]}});
@@ -391,7 +420,7 @@ function scene(i){const D=DEMO[mode];hand(null);first=null;sel=null;fail=null;tr
  if(c.ps)$('kit').scrollIntoView({block:'nearest',behavior:'smooth'});spot(c.spot?$(c.spot):null);if(!c.spot&&!c.ps&&!c.end)$('kit').scrollIntoView({block:'nearest',behavior:'smooth'});dirty=true}
 function startDemo(){tool='sel';$('work').inert=$('side').inert=true;$('step').classList.add('dm');note='Demo playing. You get the board next.';$('hint').textContent=note;demo={pause:matchMedia('(prefers-reduced-motion:reduce)').matches};scene(0)}
 function stopDemo(){if(!demo)return;demo=null;hand(null);spot(null);$('work').inert=$('side').inert=false;$('step').classList.remove('dm');B=S[mode];first=null;sel=null;fail=null;trip=false;hint();dirty=true}
-function stepDemo(dt){if(demo.pause)return;demo.e+=dt;while(demo.q.length&&demo.q[0][0]<=demo.e){demo.q.shift()[1]();dirty=true}
+function stepDemo(dt){if(!document.getElementById('mv').hidden)return;if(demo.pause)return;demo.e+=dt;while(demo.q.length&&demo.q[0][0]<=demo.e){demo.q.shift()[1]();dirty=true}
  if(demo.e>demo.len&&demo.i<DEMO[mode].length-1)scene(demo.i+1)}
 const demoCard=()=>{const D=DEMO[mode],c=D[demo.i];return`<h2>${c.end?'Your turn':'Watch first: '+LES[mode].t}</h2><p>${c.t}</p><div class="row">${c.end?'<button class="pri" data-a="mine">Start</button><button data-a="dre">Watch again</button>':`<button data-a="dback" ${demo.i?'':'disabled'}>Back</button><button data-a="dpause">${demo.pause?'Play':'Pause'}</button><button data-a="dnext">Next</button><button data-a="mine">Skip, let me try</button>`}<span class="mut">${demo.i+1} of ${D.length}</span></div>`};
 
